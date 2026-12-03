@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [master, feat/yvy-city-cerrillos]
+    branches: [master]
   pull_request:
     branches: [master]
 
@@ -112,48 +112,3 @@ jobs:
       - uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
-
-  city:
-    name: Yvy City · tests + build
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: apps/city
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: generate isolated lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: install isolated dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: test city data adapters
-        run: npm test
-      - name: build city application
-        run: npm run build
-      - name: commit isolated dependency lockfile
-        if: github.event_name == 'push'
-        run: |
-          if [ -n "$(git status --porcelain -- package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "build(city): add isolated npm lockfile"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
-      - name: city dependency lock artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: yvy-city-package-lock-${{ github.sha }}
-          path: apps/city/package-lock.json
-          retention-days: 7
-      - name: city build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: yvy-city-${{ github.sha }}
-          path: apps/city/dist
-          retention-days: 7
