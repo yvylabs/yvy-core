@@ -77,7 +77,39 @@ async function refreshWeather() {
 weatherRefresh.addEventListener('click', refreshWeather);
 refreshWeather();
 
-$('#about-open').addEventListener('click', () => { $('#about-modal').hidden = false; });
-$('#about-close').addEventListener('click', () => { $('#about-modal').hidden = true; });
-$('#about-modal').addEventListener('click', (event) => { if (event.target.id === 'about-modal') $('#about-modal').hidden = true; });
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') $('#about-modal').hidden = true; });
+const aboutModal = $('#about-modal');
+const aboutOpen = $('#about-open');
+const aboutClose = $('#about-close');
+function openAbout() {
+  aboutModal.hidden = false;
+  aboutClose.focus();
+}
+function closeAbout() {
+  aboutModal.hidden = true;
+  aboutOpen.focus();
+}
+aboutOpen.addEventListener('click', openAbout);
+aboutClose.addEventListener('click', closeAbout);
+aboutModal.addEventListener('click', (event) => {
+  if (event.target === aboutModal) closeAbout();
+});
+document.addEventListener('keydown', (event) => {
+  if (aboutModal.hidden) return;
+  if (event.key === 'Escape') {
+    closeAbout();
+    return;
+  }
+  if (event.key === 'Tab') {
+    const focusable = [...aboutModal.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')];
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
