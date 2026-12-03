@@ -2,7 +2,7 @@
 
 ## 1. Definición del producto
 
-Yvy City es una experiencia de contexto urbano para equipos municipales. Permite recorrer la ciudad, inspeccionar elementos y relacionar infraestructura con evidencia territorial. No reemplaza Yvy Core: es una aplicación de presentación y exploración que puede consumir sus entidades, métricas y linaje cuando corresponda.
+Yvy City es un producto web municipal autónomo para equipos de gobierno y planificación. Permite recorrer la ciudad, inspeccionar elementos y relacionar infraestructura con evidencia territorial. Tiene ciclo de vida, runtime, dependencias, lockfile, build y despliegue propios. No hereda módulos, componentes, contratos internos ni procesos de ejecución de otros productos. Puede integrar servicios externos únicamente mediante APIs documentadas y contratos explícitos.
 
 **Promesa funcional:** cada elemento visible debe poder responder qué es, de dónde sale el dato, qué fecha o época representa, qué cobertura tiene y qué no permite concluir.
 
@@ -11,7 +11,7 @@ Yvy City es una experiencia de contexto urbano para equipos municipales. Permite
 | Disciplina | Decisión | Motivo |
 |---|---|---|
 | Producto municipal | Priorizar inspección parcelaria, tejido construido, infraestructura y contexto ambiental | Casos de uso concretos; evitar un catálogo de capas sin propósito |
-| Arquitectura | Mantener `apps/city/` separado del Core | No mezclar la experiencia urbana con ontología, catálogo, dossiers ni pipeline |
+| Arquitectura | Aplicación autónoma con toolchain y ciclo de entrega propios | Sin dependencias de runtime, módulos, lockfile ni pipeline de otros productos |
 | Ingeniería geoespacial | Reutilizar el estilo Liberty y su extrusión 3D cuando exista | Evita capas duplicadas y conserva el comportamiento del proveedor |
 | Datos / teledetección | Priorizar GHSL built-up surface 10 m para morfología; no usar altura GHSL 100 m como altura edilicia | La escala de 100 m no soporta afirmaciones por edificio o parcela |
 | Diseño UX | Una escena principal, controles discretos, panel lateral y fichas contextuales | Mantener jerarquía visual y reducir ruido de capas |
@@ -99,4 +99,4 @@ No se deben fusionar unidades espaciales distintas sin una metodología de agreg
 - No convertir el producto en un visor GIS genérico.
 - No inventar alturas, densidades, cortes, vuelos, tránsito o sensores.
 - No usar datos departamentales como si fueran de la ciudad.
-- No fusionar esta experiencia con el núcleo de Yvy Core ni sustituir sus contratos de datos.
+- No introducir dependencias, compatibilidad ni capas de transición con sistemas heredados.
