@@ -2,6 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { fetchPowerInfrastructure } from './data/power.js';
 import { Protocol } from 'pmtiles';
+import ghslConfig from '../data/ghsl/config.json';
 import { classifyOvertureVerticalEvidence, getOvertureTilesetUrl } from './data/overture.js';
 
 const OVERTURE_URL = getOvertureTilesetUrl(import.meta.env?.VITE_OVERTURE_BUILDINGS_URL || '/data/cerrillos-buildings.pmtiles');
@@ -179,13 +180,11 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     const style = map.getStyle();
     map.addSource('yvy-ghsl-built-2018', {
       type: 'image',
-      url: '/data/cerrillos-ghsl-built-2018.png',
-      coordinates: [
-        [-65.54, -24.86],
-        [-65.43, -24.86],
-        [-65.43, -24.95],
-        [-65.54, -24.95],
-      ],
+      url: ghslConfig.output_image,
+      coordinates: (() => {
+        const [west, south, east, north] = ghslConfig.bbox_wgs84;
+        return [[west, north], [east, north], [east, south], [west, south]];
+      })(),
       attribution: 'GHSL · European Commission, Joint Research Centre (JRC) · CC BY 4.0',
     });
     const ghslSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
