@@ -47,7 +47,6 @@ jobs:
             --output build/overture/manifest.json
       - name: Prepare non-OSM overlay and update manifest
         run: python apps/city/data/overture/prepare_overlay.py --input build/overture/buildings.geojson --output build/overture/buildings-overlay.geojson --manifest build/overture/manifest.json
-            --output build/overture/buildings-overlay.geojson \\
             --manifest build/overture/manifest.json
       - name: Install Tippecanoe
         run: |
