@@ -13,12 +13,13 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 
 ## Infraestructura eléctrica cartografiada — OpenStreetMap
 
-- **Consulta:** Overpass API, endpoint `https://overpass-api.de/api/interpreter`.
+- **Consulta:** Overpass API, endpoint `https://ovp.dresel.systems/api-sa/interpreter`.
 - **Elementos:** líneas eléctricas, cables, subestaciones, centrales, generadores, torres y postes que estén mapeados en OpenStreetMap.
-- **Uso:** consulta dinámica por extensión visible del mapa a partir de zoom 12; no se almacena ni se interpreta como inventario oficial.
+- **Uso:** consulta dinámica bajo demanda por extensión visible del mapa a partir de zoom 12; el usuario debe activar la capa. Las respuestas se cachean en memoria del navegador (8 extensiones recientes) y cada consulta tiene timeout de 25 s.
 - **Atribución/licencia:** © OpenStreetMap contributors; datos bajo ODbL.
 - **Límite:** la cobertura depende de la edición colaborativa de OSM. Un elemento ausente no significa que la infraestructura no exista. Los atributos no prueban estado operativo, tensión, titularidad ni capacidad si no están expresamente informados.
-- **Estado:** conexión implementada; disponibilidad, cobertura y rendimiento en Cerrillos requieren validación en navegador.
+- **Estado:** conexión implementada y desactivada por defecto. El endpoint regional sudamericano publica datos derivados de actualizaciones diarias; requiere validación funcional y de carga en navegador.
+- **Límite operativo:** las instancias públicas son infraestructura comunitaria compartida, no un servicio con SLA. La política de Overpass recomienda limitar consultas, cachear y usar servicio propio o pago para uso comercial sostenido. El cliente web es una etapa de prototipo; antes de producción, migrar las consultas a un backend Yvy con caché compartida, rate limit y proveedor/instancia contratada o autohospedada.
 
 ## Observaciones meteorológicas
 
