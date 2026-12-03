@@ -124,7 +124,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
 
   async function refreshPower() {
     if (!powerSourceReady || !map.getSource('yvy-power')) return;
-    if (map.getZoom() < 12) {
+    if (map.getZoom() < (config.power?.minZoom ?? 12)) {
       powerRequest?.abort();
       powerRequest = null;
       lastPowerBounds = '';
@@ -141,7 +141,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     powerRequest = new AbortController();
     onPowerStatus?.('loading');
     try {
-      const data = await fetchPowerInfrastructure(bounds, powerRequest.signal);
+      const data = await fetchPowerInfrastructure(bounds, powerRequest.signal, config.power);
       map.getSource('yvy-power')?.setData(data);
       onPowerStatus?.(data.features.length ? 'connected' : 'empty');
     } catch (error) {
@@ -207,7 +207,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     map.addSource('yvy-power', {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
-      attribution: '© OpenStreetMap contributors',
+      attribution: config.power?.attribution || '© OpenStreetMap contributors',
     });
     const firstSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
     map.addLayer({
@@ -246,7 +246,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         const details = Object.entries(props)
           .filter(([key, value]) => value !== null && value !== '' && key !== 'name')
           .slice(0, 7);
-        onFeature?.({ title, details, coordinates: event.lngLat, sourceLabel: 'OpenStreetMap · infraestructura mapeada' });
+        onFeature?.({ title, details, coordinates: event.lngLat, sourceLabel: config.power?.sourceLabel || 'OpenStreetMap · infraestructura mapeada' });
         return;
       }
       if (feature.layer.id === OVERLAYS.parcels.id) {
