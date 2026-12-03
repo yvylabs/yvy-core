@@ -46,7 +46,7 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Atribución/licencia:** © OpenStreetMap contributors; datos bajo ODbL.
 - **Límite:** la cobertura depende de la edición colaborativa de OSM. Un elemento ausente no significa que la infraestructura no exista. Los atributos no prueban estado operativo, tensión, titularidad ni capacidad si no están expresamente informados.
 - **Estado:** conexión implementada y desactivada por defecto. El endpoint regional sudamericano publica datos derivados de actualizaciones diarias; requiere validación funcional y de carga en navegador.
-- **Límite operativo:** las instancias públicas son infraestructura comunitaria compartida, no un servicio con SLA. La política de Overpass recomienda limitar consultas, cachear y usar servicio propio o pago para uso comercial sostenido. El cliente web es una etapa de prototipo; antes de producción, migrar las consultas a un backend Yvy con caché compartida, rate limit y proveedor/instancia contratada o autohospedada.
+- **Límite operativo:** las instancias públicas son infraestructura comunitaria compartida, no un servicio con SLA. La política de Overpass recomienda limitar consultas y cachear. En esta etapa la capa queda desactivada por defecto y sólo consulta a demanda del usuario; no se presenta como servicio operativo ni se promete disponibilidad. Para mantener el producto gratuito, no se agrega backend ni proveedor pago: si el uso público excede los límites razonables, se pausa la capa hasta disponer de una fuente abierta estática o un acuerdo de datos.
 
 ## Observaciones meteorológicas
 
