@@ -178,13 +178,11 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     styleReady = true;
     onBaseStatus?.('connected');
     const style = map.getStyle();
+    const [ghslWest, ghslSouth, ghslEast, ghslNorth] = ghslConfig.bbox_wgs84;
     map.addSource('yvy-ghsl-built-2018', {
       type: 'image',
       url: ghslConfig.output_image,
-      coordinates: (() => {
-        const [west, south, east, north] = ghslConfig.bbox_wgs84;
-        return [[west, north], [east, north], [east, south], [west, south]];
-      })(),
+      coordinates: [[ghslWest, ghslNorth], [ghslEast, ghslNorth], [ghslEast, ghslSouth], [ghslWest, ghslSouth]],
       attribution: 'GHSL · European Commission, Joint Research Centre (JRC) · CC BY 4.0',
     });
     const ghslSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
