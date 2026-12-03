@@ -4,7 +4,7 @@ import { fetchPowerInfrastructure } from './data/power.js';
 import { Protocol } from 'pmtiles';
 import { classifyOvertureVerticalEvidence, getOvertureTilesetUrl } from './data/overture.js';
 
-const OVERTURE_URL = getOvertureTilesetUrl(import.meta.env?.VITE_OVERTURE_BUILDINGS_URL);
+const OVERTURE_URL = getOvertureTilesetUrl(import.meta.env?.VITE_OVERTURE_BUILDINGS_URL || '/data/cerrillos-buildings.pmtiles');
 if (OVERTURE_URL) {
   const pmtilesProtocol = new Protocol();
   maplibregl.addProtocol('pmtiles', pmtilesProtocol.tile);
