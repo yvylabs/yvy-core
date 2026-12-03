@@ -51,8 +51,9 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Referencia REST:** https://sigsa.inmuebles.gov.ar/server/rest/services/IDE/L%C3%ADmites_Municipales/FeatureServer/0
 - **Uso potencial:** delimitar el municipio como jurisdicción administrativa y evitar confundirlo con el departamento Cerrillos.
 - **Estado:** fuente institucional identificada; aún no integrada. Falta probar consulta filtrada por `NOMBRE`, validar geometría/CRS, fecha de actualización y obtener condiciones escritas de reutilización comercial. La existencia del endpoint no implica licencia abierta.
-- **Ejido urbano:** el Plan de Desarrollo Urbano Ambiental de Cerrillos (2015) documenta que el análisis urbano se realizó sobre el sector urbano definido por la Dirección General de Inmuebles, no sobre todo el departamento. La Ordenanza 379/2016 define límites del ejido urbano y zonas urbana, suburbana, rural y mixta.
-- **Referencias normativas/documentales:** https://www.mininterior.gov.ar/planificacion/pdf/planes-loc/SALTA/Plan-de-desarrollo-Urbano-Ambiental-de-Cerrillos-Volumen-II.pdf y https://www.colarqsalta.org.ar/public/descargas/normativas/edilicias/ORD%20379_Plan%20de%20Desarrollo%20Urbano%20Ambiental.pdf
+- **Ejido urbano:** la Ordenanza 379/2016 (Sanción 022/2016, promulgada por Resolución 459/2016) establece en su artículo 5 los límites del ejido y remite al plano del Anexo I / Gráfico I. El documento digitalizado incluye el mapa parcelario del anexo y describe los límites cardinales; también define categorías urbana, suburbana, rural y mixta y zonificación. Esto es evidencia normativa primaria para el ámbito del ejido, pero el PDF no aporta una geometría vectorial ni coordenadas descargables.
+- **Consecuencia técnica:** el mapa del Anexo I puede servir como documento de control para georreferenciar una digitalización futura, nunca como geometría oficial de precisión sin control topológico, puntos de control, validación contra DGI y aceptación municipal. No se digitaliza ni se publica un polígono derivado sólo de la descripción textual.
+- **Referencias normativas/documentales:** https://www.colarqsalta.org.ar/public/descargas/normativas/edilicias/ORD%20379_Plan%20de%20Desarrollo%20Urbano%20Ambiental.pdf (arts. 2–7, Anexo I y resolución promulgatoria); https://www.mininterior.gov.ar/planificacion/pdf/planes-loc/SALTA/Plan-de-desarrollo-Urbano-Ambiental-de-Cerrillos-Volumen-II.pdf; https://www.mininterior.gov.ar/planificacion/pdf/planes-loc/SALTA/Plan-de-desarrollo-Urbano-Ambiental-de-Cerrillos-Volumen-III.pdf
 - **Regla de producto:** municipio, ejido urbano, localidad censal y departamento son geometrías/unidades distintas. No sustituir una por otra ni derivar el polígono urbano desde el límite departamental.
 
 ## Fuentes pendientes de validación
@@ -63,13 +64,13 @@ Siguen pendientes datos de energía y cortes eléctricos locales, tránsito, vue
 
 ### Superficie construida y características morfológicas — GHSL / JRC
 
-- **Producto prioritario:** GHS-BUILT-S R2023A, época 2018, resolución 10 m, variable BUFRAC (fracción de superficie construida por celda; NoData 255).
-- **Complemento:** GHS-BUILT-C R2023A, época 2018, resolución 10 m. La capa FUN clasifica RES/NRES; la capa MSZ aporta clases morfológicas de asentamiento.
+- **Producto prioritario:** `GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10_V1_0`, GHS-BUILT-S R2023A, época 2018, resolución 10 m, variable BUFRAC (Byte, rango 0–100; NoData 255). La versión de 10 m es sólo E2018; la serie multitemporal se distribuye en resoluciones más gruesas (100 m/1 km, según producto).
+- **Complemento:** GHS-BUILT-C R2023A, época 2018, resolución 10 m. `FUN`: 0 no construido, 1 residencial, 2 no residencial (NoData 255). `MSZ`: clases morfológicas 1–25 (NoData 255).
 - **CRS de distribución 10 m:** World Mollweide (ESRI:54009).
 - **Uso posible:** caracterizar continuidad y distribución del tejido construido, sin confundir celdas raster con huellas de edificios o parcelas.
 - **Licencia:** datos abiertos del JRC; reutilización autorizada con reconocimiento de la fuente.
-- **Referencias:** https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php y https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_C
-- **Distribución:** GeoTIFF por tiles de 100 × 100 km; el tile index oficial permite identificar el recorte sin descargar el mosaico global. La distribución 10 m E2018 usa World Mollweide (ESRI:54009), Byte, valores 0–100 y NoData 255.
+- **Identificadores y cita:** GHS-BUILT-S DOI `10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA`; GHS-BUILT-C DOI `10.2905/85005901-3A49-48DD-9D19-6261354F56FE`. Referencias: https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php ; https://human-settlement.emergency.copernicus.eu/downloadWizard.php ; https://publications.jrc.ec.europa.eu/repository/bitstream/JRC133256/JRC133256_01.pdf
+- **Distribución:** GeoTIFF por tiles de 100 × 100 km y esquema de teselas en shapefile. El tile index/schema debe corresponder a la edición y producto seleccionados; no reutilizar un índice antiguo de otro producto sin comprobar su cobertura. La distribución 10 m E2018 usa World Mollweide (ESRI:54009), Byte, valores 0–100 y NoData 255.
 - **Estado:** no integrado. Requiere identificar y descargar el tile oficial, validar CRS/NoData/rangos, recortar con el polígono urbano o administrativo correcto según el análisis y publicar como COG o tiles raster. No se incorpora a Git como binario pesado.
 
 ### Altura y superficie construida — GHSL / JRC
