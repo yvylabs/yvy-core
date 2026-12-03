@@ -8,7 +8,7 @@ class PrepareOverlayTests(unittest.TestCase):
         document = {
             "type": "FeatureCollection",
             "features": [
-                {"type": "Feature", "properties": {"sources": [{"dataset": "OpenStreetMap"}]}, "geometry": None},
+                {"type": "Feature", "properties": {"sources": [{"dataset": "OpenStreetMap,"}]}, "geometry": None},
                 {"type": "Feature", "properties": {"sources": [{"dataset": "Google Open Buildings"}]}, "geometry": None},
                 {"type": "Feature", "properties": {"sources": [{"dataset": "Microsoft ML Buildings"}]}, "geometry": None},
             ],
@@ -37,8 +37,9 @@ class PrepareOverlayTests(unittest.TestCase):
             ],
         }
         overlay, stats = prepare_overlay(document)
-        self.assertEqual(len(overlay["features"]), 1)
+        self.assertEqual(len(overlay["features"]), 0)
         self.assertEqual(stats["features_without_source_metadata"], 1)
+        self.assertEqual(stats["excluded_without_source_metadata"], 1)
 
     def test_rejects_invalid_feature_collection(self):
         with self.assertRaises(ValueError):
