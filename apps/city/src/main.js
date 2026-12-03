@@ -51,10 +51,10 @@ const map = createCityMap('map', municipality, (feature) => {
 }, (status) => {
   const element = $('#overture-status');
   const labels = {
-    configured: 'CONFIGURADO',
-    connected: 'DISPONIBLE',
+    configured: 'ASSET LOCAL',
+    connected: 'DATOS CARGADOS',
     error: 'ERROR DE FUENTE',
-    unconfigured: 'SIN ENDPOINT',
+    unconfigured: 'SIN ASSET',
   };
   element.textContent = labels[status] || 'NO DISPONIBLE';
   element.classList.toggle('pending', status !== 'connected');
