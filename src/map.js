@@ -3,7 +3,6 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { fetchPowerInfrastructure } from './data/power.js';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-const CADASTRE_LAYER = 'https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer/2/query';
 const OVERLAYS = {
   parcels: { id: 'yvy-cadastral-parcels' },
   power: { ids: ['yvy-power-areas', 'yvy-power-lines', 'yvy-power-points'] },
@@ -18,23 +17,23 @@ function findLayerSource(style, sourceLayer) {
   return match ? { source: match.source, sourceLayer: match['source-layer'] } : null;
 }
 
-function queryUrl(parameters) {
-  const url = new URL(CADASTRE_LAYER);
+function queryUrl(endpoint, parameters) {
+  const url = new URL(endpoint);
   for (const [key, value] of Object.entries(parameters)) url.searchParams.set(key, String(value));
   return url.toString();
 }
 
-async function fetchArcgisJson(parameters, signal) {
-  const response = await fetch(queryUrl(parameters), { signal, headers: { Accept: 'application/json' } });
+async function fetchArcgisJson(endpoint, parameters, signal) {
+  const response = await fetch(queryUrl(endpoint, parameters), { signal, headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error('Catastro HTTP ' + response.status);
   const payload = await response.json();
   if (payload.error) throw new Error(payload.error.message || 'Error del servicio catastral');
   return payload;
 }
 
-function boundsParameters(bounds) {
+function boundsParameters(bounds, where) {
   return {
-    where: 'TIPO = 0',
+    where,
     geometry: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()].join(','),
     geometryType: 'esriGeometryEnvelope',
     inSR: 4326,
@@ -42,20 +41,20 @@ function boundsParameters(bounds) {
   };
 }
 
-async function fetchParcels(bounds, signal) {
-  const spatial = boundsParameters(bounds);
-  const fields = 'OBJECTID,CATASTRO,LOCALID,SECCION,NRO_MANZANA,LET_MANZANA,NRO_PARCELA,LET_PARCELA,TIPO,FINCA,FECHAMOD,NROPUERTA';
-  const result = await fetchArcgisJson({
+async function fetchParcels(bounds, signal, cadastre) {
+  const spatial = boundsParameters(bounds, cadastre.where || '1=1');
+  const fields = cadastre.fields || '*';
+  const result = await fetchArcgisJson(cadastre.endpoint, {
     ...spatial, outFields: fields, returnGeometry: true, outSR: 4326, f: 'geojson',
   }, signal);
   if (!result.exceededTransferLimit) return result;
 
-  const ids = await fetchArcgisJson({ ...spatial, returnIdsOnly: true, f: 'json' }, signal);
+  const ids = await fetchArcgisJson(cadastre.endpoint, { ...spatial, returnIdsOnly: true, f: 'json' }, signal);
   const objectIds = ids.objectIds || [];
   const features = [];
   for (let index = 0; index < objectIds.length; index += 400) {
     const chunk = objectIds.slice(index, index + 400);
-    const page = await fetchArcgisJson({
+    const page = await fetchArcgisJson(cadastre.endpoint, {
       objectIds: chunk.join(','), outFields: fields, returnGeometry: true, outSR: 4326, f: 'geojson',
     }, signal);
     features.push(...(page.features || []));
@@ -98,7 +97,9 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
 
   async function refreshParcels() {
     if (!parcelSourceReady || !map.getSource('yvy-cadastral')) return;
-    if (map.getZoom() < 13) {
+    const cadastre = config.cadastre;
+    if (!cadastre?.endpoint) { onCadastreStatus?.('idle'); return; }
+    if (map.getZoom() < (cadastre.minZoom ?? 13)) {
       parcelRequest?.abort();
       parcelRequest = null;
       lastParcelBounds = '';
@@ -115,7 +116,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     parcelRequest = new AbortController();
     onCadastreStatus?.('loading');
     try {
-      const data = await fetchParcels(bounds, parcelRequest.signal);
+      const data = await fetchParcels(bounds, parcelRequest.signal, cadastre);
       map.getSource('yvy-cadastral')?.setData(data);
       onCadastreStatus?.(data.features?.length ? 'connected' : 'empty');
     } catch (error) {
@@ -189,20 +190,25 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
       featureLayers.push(definition.id);
     }
 
-    map.addSource('yvy-cadastral', {
-      type: 'geojson',
-      data: { type: 'FeatureCollection', features: [] },
-      attribution: 'Dirección General de Inmuebles · Gobierno de Salta',
-    });
-    map.addLayer({
-      id: OVERLAYS.parcels.id, type: 'line', source: 'yvy-cadastral',
-      paint: { 'line-color': '#e5bd83', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.55, 17, 1.25], 'line-opacity': 0.82 },
-      layout: { visibility: 'visible' }, minzoom: 13,
-    });
-    available.add('parcels');
-    featureLayers.push(OVERLAYS.parcels.id);
-    parcelSourceReady = true;
-    refreshParcels();
+    if (config.cadastre?.endpoint) {
+      const cadastre = config.cadastre;
+      map.addSource('yvy-cadastral', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+        attribution: cadastre.attribution || '',
+      });
+      map.addLayer({
+        id: OVERLAYS.parcels.id, type: 'line', source: 'yvy-cadastral',
+        paint: { 'line-color': '#e5bd83', 'line-width': ['interpolate', ['linear'], ['zoom'], cadastre.minZoom ?? 13, 0.55, 17, 1.25], 'line-opacity': 0.82 },
+        layout: { visibility: 'visible' }, minzoom: cadastre.minZoom ?? 13,
+      });
+      available.add('parcels');
+      featureLayers.push(OVERLAYS.parcels.id);
+      parcelSourceReady = true;
+      refreshParcels();
+    } else {
+      onCadastreStatus?.('idle');
+    }
 
     map.addSource('yvy-power', {
       type: 'geojson',
@@ -254,7 +260,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
           title: 'Parcela catastral urbana',
           details: cadastralDetails(props),
           coordinates: event.lngLat,
-          sourceLabel: 'Catastro provincial · Dirección General de Inmuebles',
+          sourceLabel: config.cadastre?.sourceLabel || 'Catastro provincial',
         });
         return;
       }
