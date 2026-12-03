@@ -119,18 +119,19 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.4.2
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - name: install city dependencies
-        working-directory: apps/city
-        run: npm install --no-audit --no-fund
+          cache: pnpm
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
       - name: test city data adapters
-        working-directory: apps/city
-        run: npm test
+        run: node --test apps/city/tests
       - name: build city application
-        working-directory: apps/city
-        run: npm run build
+        run: pnpm exec vite build --config apps/city/vite.config.js apps/city
       - name: city artifact
         uses: actions/upload-artifact@v4
         with:
