@@ -33,6 +33,7 @@
             <div class="layer-row"><span class="layer-symbol green"></span><span class="layer-copy"><strong>Espacios verdes</strong><small>Parques y plazas mapeados</small></span><label class="switch"><input id="parks-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
             <div class="layer-row"><span class="layer-symbol water"></span><span class="layer-copy"><strong>Agua</strong><small>Hidrografía cartográfica</small></span><label class="switch"><input id="water-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
             <div class="layer-row"><span class="layer-symbol transit"></span><span class="layer-copy"><strong>Ferrocarril</strong><small>Infraestructura mapeada</small></span><label class="switch"><input id="rail-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol power"></span><span class="layer-copy"><strong>Red eléctrica</strong><small>Líneas y nodos mapeados en OSM</small></span><label class="switch"><input id="power-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
           </section>
           <section class="weather-panel" aria-label="Condiciones meteorológicas observadas">
             <div class="weather-heading"><div class="section-title">ATMÓSFERA · SMN</div><button id="weather-refresh" class="refresh-button" type="button" aria-label="Actualizar observación meteorológica">↻</button></div>
@@ -43,6 +44,7 @@
             <div class="status-heading"><span class="status-dot"></span> ESTADO DE LA EXPERIENCIA</div>
             <div class="status-line"><span>Cartografía base</span><b>DISPONIBLE</b></div>
             <div class="status-line"><span>Catastro provincial</span><b id="cadastre-status" class="pending">CONSULTANDO</b></div>
+            <div class="status-line"><span>Infraestructura eléctrica</span><b id="power-status" class="pending">ACERCAR · Z12+</b></div>
             <div class="status-line"><span>Datos municipales</span><b class="pending">PENDIENTES</b></div>
             <div class="status-line"><span>Clima oficial (SMN)</span><b id="weather-status" class="pending">CONSULTANDO</b></div>
             <div class="status-line"><span>Otros flujos en vivo</span><b class="pending">NO CONECTADOS</b></div>
