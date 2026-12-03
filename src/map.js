@@ -1,10 +1,12 @@
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { fetchPowerInfrastructure } from './data/power.js';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const CADASTRE_LAYER = 'https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer/2/query';
 const OVERLAYS = {
   parcels: { id: 'yvy-cadastral-parcels' },
+  power: { ids: ['yvy-power-areas', 'yvy-power-lines', 'yvy-power-points'] },
   buildings: { id: 'yvy-buildings-3d', sourceLayer: 'building', type: 'fill-extrusion' },
   parks: { id: 'yvy-parks', sourceLayer: 'park', type: 'fill' },
   water: { id: 'yvy-water', sourceLayer: 'water', type: 'fill' },
@@ -73,7 +75,7 @@ function cadastralDetails(properties) {
     .map(([key, label]) => [label, properties[key]]);
 }
 
-export function createCityMap(container, config, onFeature, onCadastreStatus) {
+export function createCityMap(container, config, onFeature, onCadastreStatus, onPowerStatus) {
   const map = new maplibregl.Map({
     container, style: STYLE_URL, center: config.center, zoom: config.zoom,
     pitch: config.pitch, bearing: config.bearing, minZoom: config.minZoom,
@@ -89,6 +91,10 @@ export function createCityMap(container, config, onFeature, onCadastreStatus) {
   let parcelTimer;
   let parcelSourceReady = false;
   let lastParcelBounds = '';
+  let powerRequest;
+  let powerTimer;
+  let powerSourceReady = false;
+  let lastPowerBounds = '';
 
   async function refreshParcels() {
     if (!parcelSourceReady || !map.getSource('yvy-cadastral')) return;
@@ -117,6 +123,37 @@ export function createCityMap(container, config, onFeature, onCadastreStatus) {
         lastParcelBounds = '';
         map.getSource('yvy-cadastral')?.setData({ type: 'FeatureCollection', features: [] });
         onCadastreStatus?.('error');
+      }
+    }
+  }
+
+  async function refreshPower() {
+    if (!powerSourceReady || !map.getSource('yvy-power')) return;
+    if (map.getZoom() < 12) {
+      powerRequest?.abort();
+      powerRequest = null;
+      lastPowerBounds = '';
+      map.getSource('yvy-power')?.setData({ type: 'FeatureCollection', features: [] });
+      onPowerStatus?.('zoom');
+      return;
+    }
+    const bounds = map.getBounds();
+    const boundsKey = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
+      .map((value) => value.toFixed(3)).join(',');
+    if (boundsKey === lastPowerBounds) return;
+    lastPowerBounds = boundsKey;
+    powerRequest?.abort();
+    powerRequest = new AbortController();
+    onPowerStatus?.('loading');
+    try {
+      const data = await fetchPowerInfrastructure(bounds, powerRequest.signal);
+      map.getSource('yvy-power')?.setData(data);
+      onPowerStatus?.(data.features.length ? 'connected' : 'empty');
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        lastPowerBounds = '';
+        map.getSource('yvy-power')?.setData({ type: 'FeatureCollection', features: [] });
+        onPowerStatus?.('error');
       }
     }
   }
@@ -166,9 +203,37 @@ export function createCityMap(container, config, onFeature, onCadastreStatus) {
     featureLayers.push(OVERLAYS.parcels.id);
     parcelSourceReady = true;
     refreshParcels();
+
+    map.addSource('yvy-power', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+      attribution: '© OpenStreetMap contributors',
+    });
+    const firstSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
+    map.addLayer({
+      id: 'yvy-power-areas', type: 'fill', source: 'yvy-power',
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      paint: { 'fill-color': '#b58c54', 'fill-opacity': 0.2, 'fill-outline-color': '#d8b77e' },
+    }, firstSymbol?.id);
+    map.addLayer({
+      id: 'yvy-power-lines', type: 'line', source: 'yvy-power',
+      filter: ['==', ['geometry-type'], 'LineString'],
+      paint: { 'line-color': '#d8b77e', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 2.4], 'line-opacity': 0.9 },
+    }, firstSymbol?.id);
+    map.addLayer({
+      id: 'yvy-power-points', type: 'circle', source: 'yvy-power',
+      filter: ['==', ['geometry-type'], 'Point'],
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 16, 5], 'circle-color': '#e4c18a', 'circle-stroke-color': '#1b2226', 'circle-stroke-width': 1.2 },
+    }, firstSymbol?.id);
+    available.add('power');
+    featureLayers.push('yvy-power-areas', 'yvy-power-lines', 'yvy-power-points');
+    powerSourceReady = true;
+    refreshPower();
     map.on('moveend', () => {
       window.clearTimeout(parcelTimer);
       parcelTimer = window.setTimeout(refreshParcels, 250);
+      window.clearTimeout(powerTimer);
+      powerTimer = window.setTimeout(refreshPower, 650);
     });
 
     map.on('click', (event) => {
@@ -176,6 +241,14 @@ export function createCityMap(container, config, onFeature, onCadastreStatus) {
       const feature = hits[0];
       if (!feature) return;
       const props = feature.properties || {};
+      if (feature.layer.id.startsWith('yvy-power-')) {
+        const title = props.name || 'Infraestructura eléctrica · ' + (props.power || 'elemento');
+        const details = Object.entries(props)
+          .filter(([key, value]) => value !== null && value !== '' && key !== 'name')
+          .slice(0, 7);
+        onFeature?.({ title, details, coordinates: event.lngLat, sourceLabel: 'OpenStreetMap · infraestructura mapeada' });
+        return;
+      }
       if (feature.layer.id === OVERLAYS.parcels.id) {
         onFeature?.({
           title: 'Parcela catastral urbana',
@@ -196,8 +269,11 @@ export function createCityMap(container, config, onFeature, onCadastreStatus) {
   });
 
   map.setOverlayVisible = (key, visible) => {
-    const id = OVERLAYS[key]?.id;
-    if (id && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+    const definition = OVERLAYS[key];
+    const ids = definition?.ids || (definition?.id ? [definition.id] : []);
+    for (const id of ids) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+    }
   };
   map.hasOverlay = (key) => available.has(key);
   return map;
