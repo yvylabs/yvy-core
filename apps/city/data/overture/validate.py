@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 
-def inspect(path: Path, feature_type: str) -> dict:
+def inspect(path: Path, feature_type: str, *, allow_empty: bool = False) -> dict:
     with path.open(encoding="utf-8") as stream:
         document = json.load(stream)
 
@@ -18,8 +18,10 @@ def inspect(path: Path, feature_type: str) -> dict:
         raise ValueError(f"{path}: expected a GeoJSON FeatureCollection")
 
     features = document.get("features")
-    if not isinstance(features, list) or not features:
-        raise ValueError(f"{path}: no features returned for {feature_type}")
+    if not isinstance(features, list):
+        raise ValueError(f"{path}: missing GeoJSON features array")
+    if not features and not allow_empty:
+        raise ValueError(f"{path}: no features returned for required type {feature_type}")
 
     identifiers: set[str] = set()
     duplicates = 0
@@ -70,6 +72,7 @@ def inspect(path: Path, feature_type: str) -> dict:
         "features_with_num_floors": with_floors,
         "features_with_sources": with_sources,
         "features_with_parent_building": with_parent if feature_type == "building_part" else None,
+        "empty_is_valid": bool(allow_empty and not features),
     }
 
 
@@ -85,6 +88,20 @@ def main() -> None:
     if not release:
         raise ValueError("Overture release could not be resolved")
 
+    buildings = inspect(args.buildings, "building")
+    parts = inspect(args.parts, "building_part", allow_empty=True)
+
+    limitations = [
+        "Global South footprint precision can be lower for ML-derived sources.",
+        "Missing height and floor attributes are not measured heights.",
+        "This is a regional extract for validation; it is not yet a production deployment.",
+    ]
+    if parts["feature_count"] == 0:
+        limitations.append(
+            "No building_part features were returned for this area and release; "
+            "only parent building footprints can be represented."
+        )
+
     manifest = {
         "dataset": "Overture Maps Buildings",
         "release": release,
@@ -94,14 +111,10 @@ def main() -> None:
         "attribution": "© Overture Maps Foundation; includes OpenStreetMap contributors",
         "source_documentation": "https://docs.overturemaps.org/guides/buildings/",
         "features": {
-            "building": inspect(args.buildings, "building"),
-            "building_part": inspect(args.parts, "building_part"),
+            "building": buildings,
+            "building_part": parts,
         },
-        "limitations": [
-            "Global South footprint precision can be lower for ML-derived sources.",
-            "Missing height and floor attributes are not measured heights.",
-            "This is a regional extract for validation; it is not yet a production deployment.",
-        ],
+        "limitations": limitations,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
