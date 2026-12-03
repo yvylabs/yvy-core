@@ -43,3 +43,21 @@ test('GHSL interface describes the integrated layer without stale status text', 
   assert.match(html, /no identifica huellas, parcelas ni alturas individuales/i);
   assert.doesNotMatch(html, /todavía no descargado ni integrado/i);
 });
+
+test('GHSL map overlay uses the same documented study extent and starts hidden', async () => {
+  const { readFileSync } = await import('node:fs');
+  const config = JSON.parse(readFileSync(new URL('../data/ghsl/config.json', import.meta.url), 'utf8'));
+  const manifest = JSON.parse(readFileSync(ghslManifestPath, 'utf8'));
+  const mapSource = readFileSync(new URL('../src/map.js', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+  assert.deepEqual(config.bbox_wgs84, manifest.study_bbox_wgs84);
+  assert.equal(config.epoch, manifest.epoch);
+  assert.equal(config.resolution_m, manifest.resolution_m);
+  assert.equal(config.output_image, '/data/cerrillos-ghsl-built-2018.png');
+  assert.match(mapSource, /type: 'image'[\\s\\S]*?coordinates: \\[\\[ghslWest, ghslNorth\\]/);
+  assert.match(mapSource, /'raster-opacity': 0\\.68/);
+  assert.match(mapSource, /layout: \\{ visibility: 'none' \\}/);
+  assert.match(html, /id="ghsl-toggle"/);
+  assert.match(html, /id="ghsl-legend"/);
+});
