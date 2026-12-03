@@ -6,7 +6,7 @@ const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const OVERLAYS = {
   parcels: { id: 'yvy-cadastral-parcels' },
   power: { ids: ['yvy-power-areas', 'yvy-power-lines', 'yvy-power-points'] },
-  buildings: { id: 'yvy-buildings-3d', sourceLayer: 'building', type: 'fill-extrusion' },
+  buildings: { ids: ['yvy-buildings-3d', 'yvy-buildings-3d-estimated'], sourceLayer: 'building', type: 'fill-extrusion' },
   parks: { id: 'yvy-parks', sourceLayer: 'park', type: 'fill' },
   water: { id: 'yvy-water', sourceLayer: 'water', type: 'fill' },
   rail: { id: 'yvy-rail', sourceLayer: 'transportation', type: 'line' },
@@ -181,11 +181,34 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         const existingExtrusion = (style.layers || []).find((layer) =>
           layer.type === 'fill-extrusion' && layer['source-layer'] === definition.sourceLayer && layer.source
         );
+        const buildingSource = findLayerSource(style, definition.sourceLayer);
         if (existingExtrusion) {
-          definition.id = existingExtrusion.id;
+          definition.ids[0] = existingExtrusion.id;
           map.setLayoutProperty(existingExtrusion.id, 'visibility', 'visible');
           available.add(spec.key);
           featureLayers.push(existingExtrusion.id);
+          // Complete the 3D townscape where the vector tiles contain a building
+          // footprint but no explicit render_height. These volumes are explicitly
+          // modeled, not measurements: use tagged floor counts when present and
+          // a conservative one-storey fallback only for visual continuity.
+          if (buildingSource && !map.getLayer(definition.ids[1])) {
+            const firstSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
+            map.addLayer({
+              id: definition.ids[1], type: 'fill-extrusion',
+              source: buildingSource.source, 'source-layer': buildingSource.sourceLayer,
+              minzoom: 14,
+              filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!', ['has', 'render_height']], ['!=', ['get', 'hide_3d'], true]],
+              paint: {
+                'fill-extrusion-color': ['case', ['any', ['has', 'building:levels'], ['has', 'levels']], '#82969a', '#68777d'],
+                'fill-extrusion-height': ['min', 60, ['max', 3.2, ['*', 3.2, ['coalesce', ['to-number', ['get', 'building:levels']], ['to-number', ['get', 'levels']], 1]]]],
+                'fill-extrusion-base': ['to-number', ['get', 'render_min_height'], 0],
+                'fill-extrusion-opacity': 0.76,
+                'fill-extrusion-vertical-gradient': true,
+              },
+              layout: { visibility: 'visible' },
+            }, firstSymbol?.id);
+          }
+          if (map.getLayer(definition.ids[1])) featureLayers.push(definition.ids[1]);
           continue;
         }
       }
