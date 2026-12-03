@@ -28,12 +28,12 @@
           </section>
           <section class="panel-section layers-section">
             <div class="section-title">CIUDAD</div>
-            <div class="layer-row"><span class="layer-symbol cadastral"></span><span class="layer-copy"><strong>Parcelas catastrales</strong><small>Catastro provincial · urbanas</small></span><label class="switch"><input id="parcels-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
-            <div class="layer-row"><span class="layer-symbol buildings"></span><span class="layer-copy"><strong>Volumetría 3D</strong><small>Edificios de cartografía base</small></span><label class="switch"><input id="buildings-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
-            <div class="layer-row"><span class="layer-symbol green"></span><span class="layer-copy"><strong>Espacios verdes</strong><small>Parques y plazas mapeados</small></span><label class="switch"><input id="parks-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
-            <div class="layer-row"><span class="layer-symbol water"></span><span class="layer-copy"><strong>Agua</strong><small>Hidrografía cartográfica</small></span><label class="switch"><input id="water-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
-            <div class="layer-row"><span class="layer-symbol transit"></span><span class="layer-copy"><strong>Ferrocarril</strong><small>Infraestructura mapeada</small></span><label class="switch"><input id="rail-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
-            <div class="layer-row"><span class="layer-symbol power"></span><span class="layer-copy"><strong>Red eléctrica</strong><small>Líneas y nodos OSM · consulta bajo demanda</small></span><label class="switch"><input id="power-toggle" type="checkbox" /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol cadastral"></span><span class="layer-copy"><strong>Parcelas catastrales</strong><small>Catastro provincial · urbanas</small></span><label class="switch"><input id="parcels-toggle" aria-label="Mostrar parcelas catastrales" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol buildings"></span><span class="layer-copy"><strong>Volumetría 3D</strong><small>Edificios de cartografía base</small></span><label class="switch"><input id="buildings-toggle" aria-label="Mostrar edificios 3D" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol green"></span><span class="layer-copy"><strong>Espacios verdes</strong><small>Parques y plazas mapeados</small></span><label class="switch"><input id="parks-toggle" aria-label="Mostrar espacios verdes" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol water"></span><span class="layer-copy"><strong>Agua</strong><small>Hidrografía cartográfica</small></span><label class="switch"><input id="water-toggle" aria-label="Mostrar hidrografía" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol transit"></span><span class="layer-copy"><strong>Ferrocarril</strong><small>Infraestructura mapeada</small></span><label class="switch"><input id="rail-toggle" aria-label="Mostrar ferrocarril" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol power"></span><span class="layer-copy"><strong>Red eléctrica</strong><small>Líneas y nodos OSM · consulta bajo demanda</small></span><label class="switch"><input id="power-toggle" aria-label="Mostrar infraestructura eléctrica cartografiada" type="checkbox" /><span class="slider"></span></label></div>
           </section>
           <section class="weather-panel" aria-label="Condiciones meteorológicas observadas">
             <div class="weather-heading"><div class="section-title">ATMÓSFERA · SMN</div><button id="weather-refresh" class="refresh-button" type="button" aria-label="Actualizar observación meteorológica">↻</button></div>
@@ -42,7 +42,7 @@
           </section>
           <section class="data-status">
             <div class="status-heading"><span class="status-dot"></span> ESTADO DE LA EXPERIENCIA</div>
-            <div class="status-line"><span>Cartografía base</span><b>DISPONIBLE</b></div>
+            <div class="status-line"><span>Cartografía base</span><b id="base-status" class="pending">CARGANDO</b></div>
             <div class="status-line"><span>Catastro provincial</span><b id="cadastre-status" class="pending">CONSULTANDO</b></div>
             <div class="status-line"><span>Infraestructura eléctrica</span><b id="power-status" class="pending">DESACTIVADA</b></div>
             <div class="status-line"><span>Datos municipales</span><b class="pending">PENDIENTES</b></div>
