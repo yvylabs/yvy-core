@@ -1,6 +1,6 @@
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 
-function toGeoJson(elements) {
+export function toGeoJson(elements) {
   const features = [];
   for (const element of elements) {
     const tags = element.tags || {};
