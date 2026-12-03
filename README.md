@@ -101,3 +101,8 @@ Cloudflare Pages por **integración Git**, única vía. PR → preview deploy; m
 - El estado de la vista se comparte por URL (`#y=<yvy_id>&c=…&z=…`), sin backend.
 - Salidas free: `Copiar resumen` (texto) + `window.print()`. PNG = screenshot del sistema.
 - El repositorio es privado. Lo auditable es el dato y su linaje, no el código.
+
+
+## Aplicación municipal 3D
+
+Yvy City se desarrolla como aplicación independiente en `apps/city/`, comenzando por Cerrillos (Salta). Es una experiencia urbana 3D complementaria: no reemplaza el modelo de entidades, dossiers ni linaje de Yvy Core. Su build y sus pruebas corren en un job separado de CI. Ver [apps/city/README.md](apps/city/README.md).

@@ -1,0 +1,307 @@
+import maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { fetchPowerInfrastructure } from './data/power.js';
+
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+const OVERLAYS = {
+  parcels: { id: 'yvy-cadastral-parcels' },
+  power: { ids: ['yvy-power-areas', 'yvy-power-lines', 'yvy-power-points'] },
+  buildings: { id: 'yvy-buildings-3d', sourceLayer: 'building', type: 'fill-extrusion' },
+  parks: { id: 'yvy-parks', sourceLayer: 'park', type: 'fill' },
+  water: { id: 'yvy-water', sourceLayer: 'water', type: 'fill' },
+  rail: { id: 'yvy-rail', sourceLayer: 'transportation', type: 'line' },
+};
+
+function findLayerSource(style, sourceLayer) {
+  const match = (style.layers || []).find((layer) => layer['source-layer'] === sourceLayer && layer.source);
+  return match ? { source: match.source, sourceLayer: match['source-layer'] } : null;
+}
+
+function queryUrl(endpoint, parameters) {
+  const url = new URL(endpoint);
+  for (const [key, value] of Object.entries(parameters)) url.searchParams.set(key, String(value));
+  return url.toString();
+}
+
+async function fetchArcgisJson(endpoint, parameters, signal) {
+  const response = await fetch(queryUrl(endpoint, parameters), { signal, headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Catastro HTTP ' + response.status);
+  const payload = await response.json();
+  if (payload.error) throw new Error(payload.error.message || 'Error del servicio catastral');
+  return payload;
+}
+
+function boundsParameters(bounds, where) {
+  return {
+    where,
+    geometry: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()].join(','),
+    geometryType: 'esriGeometryEnvelope',
+    inSR: 4326,
+    spatialRel: 'esriSpatialRelIntersects',
+  };
+}
+
+async function fetchParcels(bounds, signal, cadastre) {
+  const spatial = boundsParameters(bounds, cadastre.where || '1=1');
+  const fields = cadastre.fields || '*';
+  const result = await fetchArcgisJson(cadastre.endpoint, {
+    ...spatial, outFields: fields, returnGeometry: true, outSR: 4326, f: 'geojson',
+  }, signal);
+  if (!result.exceededTransferLimit) return result;
+
+  const ids = await fetchArcgisJson(cadastre.endpoint, { ...spatial, returnIdsOnly: true, f: 'json' }, signal);
+  const objectIds = ids.objectIds || [];
+  const features = [];
+  for (let index = 0; index < objectIds.length; index += 400) {
+    const chunk = objectIds.slice(index, index + 400);
+    const page = await fetchArcgisJson(cadastre.endpoint, {
+      objectIds: chunk.join(','), outFields: fields, returnGeometry: true, outSR: 4326, f: 'geojson',
+    }, signal);
+    features.push(...(page.features || []));
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+function cadastralDetails(properties, fieldLabels = {}) {
+  return Object.entries(fieldLabels)
+    .filter(([key]) => properties[key] !== null && properties[key] !== undefined && properties[key] !== '')
+    .map(([key, label]) => [label, properties[key]]);
+}
+
+export function createCityMap(container, config, onFeature, onCadastreStatus, onPowerStatus) {
+  const map = new maplibregl.Map({
+    container, style: STYLE_URL, center: config.center, zoom: config.zoom,
+    pitch: config.pitch, bearing: config.bearing, minZoom: config.minZoom,
+    maxZoom: config.maxZoom, maxPitch: 75, attributionControl: true,
+    cooperativeGestures: true,
+  });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false, visualizePitch: true }), 'bottom-right');
+  map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: 'metric' }), 'bottom-left');
+
+  const available = new Set();
+  const featureLayers = [];
+  let parcelRequest;
+  let parcelTimer;
+  let parcelSourceReady = false;
+  let lastParcelBounds = '';
+  let powerRequest;
+  let powerTimer;
+  let powerSourceReady = false;
+  let powerVisible = config.power?.enabled === true;
+  let lastPowerBounds = '';
+
+  async function refreshParcels() {
+    if (!parcelSourceReady || !map.getSource('yvy-cadastral')) return;
+    const cadastre = config.cadastre;
+    if (!cadastre?.endpoint) { onCadastreStatus?.('idle'); return; }
+    if (map.getZoom() < (cadastre.minZoom ?? 13)) {
+      parcelRequest?.abort();
+      parcelRequest = null;
+      lastParcelBounds = '';
+      map.getSource('yvy-cadastral')?.setData({ type: 'FeatureCollection', features: [] });
+      onCadastreStatus?.('zoom');
+      return;
+    }
+    const bounds = map.getBounds();
+    const boundsKey = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
+      .map((value) => value.toFixed(4)).join(',');
+    if (boundsKey === lastParcelBounds) return;
+    lastParcelBounds = boundsKey;
+    parcelRequest?.abort();
+    parcelRequest = new AbortController();
+    onCadastreStatus?.('loading');
+    try {
+      const data = await fetchParcels(bounds, parcelRequest.signal, cadastre);
+      map.getSource('yvy-cadastral')?.setData(data);
+      onCadastreStatus?.(data.features?.length ? 'connected' : 'empty');
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        lastParcelBounds = '';
+        map.getSource('yvy-cadastral')?.setData({ type: 'FeatureCollection', features: [] });
+        onCadastreStatus?.('error');
+      }
+    }
+  }
+
+  async function refreshPower() {
+    if (!powerSourceReady || !powerVisible || !map.getSource('yvy-power')) return;
+    if (map.getZoom() < (config.power?.minZoom ?? 12)) {
+      powerRequest?.abort();
+      powerRequest = null;
+      lastPowerBounds = '';
+      map.getSource('yvy-power')?.setData({ type: 'FeatureCollection', features: [] });
+      onPowerStatus?.('zoom');
+      return;
+    }
+    const bounds = map.getBounds();
+    const boundsKey = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
+      .map((value) => value.toFixed(3)).join(',');
+    if (boundsKey === lastPowerBounds) return;
+    lastPowerBounds = boundsKey;
+    powerRequest?.abort();
+    powerRequest = new AbortController();
+    onPowerStatus?.('loading');
+    try {
+      const data = await fetchPowerInfrastructure(bounds, powerRequest.signal, config.power);
+      map.getSource('yvy-power')?.setData(data);
+      onPowerStatus?.(data.features.length ? 'connected' : 'empty');
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        lastPowerBounds = '';
+        map.getSource('yvy-power')?.setData({ type: 'FeatureCollection', features: [] });
+        onPowerStatus?.('error');
+      }
+    }
+  }
+
+  map.once('style.load', () => {
+    const style = map.getStyle();
+    const specs = [
+      {
+        key: 'buildings', paint: {
+          'fill-extrusion-color': ['interpolate', ['linear'], ['to-number', ['get', 'render_height'], 0], 0, '#687780', 24, '#93a4a8', 80, '#c1cbc7'],
+          'fill-extrusion-height': ['to-number', ['get', 'render_height'], 0],
+          'fill-extrusion-base': ['to-number', ['get', 'render_min_height'], 0],
+          'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true,
+        }, layout: {}, minzoom: 14, filter: ['all', ['has', 'render_height'], ['>', ['to-number', ['get', 'render_height'], 0], 0], ['!=', ['get', 'hide_3d'], true]],
+      },
+      { key: 'parks', paint: { 'fill-color': '#6d967b', 'fill-opacity': 0.42, 'fill-outline-color': '#a3c4a7' }, layout: {}, minzoom: 10 },
+      { key: 'water', paint: { 'fill-color': '#477d91', 'fill-opacity': 0.52, 'fill-outline-color': '#8ab5c1' }, layout: {}, minzoom: 8 },
+      { key: 'rail', paint: { 'line-color': '#d5b77b', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 3], 'line-dasharray': [2, 1] }, layout: {}, minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['rail', 'transit']]] },
+    ];
+    for (const spec of specs) {
+      const definition = OVERLAYS[spec.key];
+      if (spec.key === 'buildings') {
+        const existingExtrusion = (style.layers || []).find((layer) =>
+          layer.type === 'fill-extrusion' && layer['source-layer'] === definition.sourceLayer && layer.source
+        );
+        if (existingExtrusion) {
+          definition.id = existingExtrusion.id;
+          map.setLayoutProperty(existingExtrusion.id, 'visibility', 'visible');
+          available.add(spec.key);
+          featureLayers.push(existingExtrusion.id);
+          continue;
+        }
+      }
+      const source = findLayerSource(style, definition.sourceLayer);
+      if (!source) continue;
+      if (map.getLayer(definition.id)) { available.add(spec.key); featureLayers.push(definition.id); continue; }
+      const firstSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
+      map.addLayer({
+        id: definition.id, type: definition.type, source: source.source,
+        'source-layer': source.sourceLayer, minzoom: spec.minzoom,
+        ...(spec.filter ? { filter: spec.filter } : {}),
+        layout: { visibility: 'visible', ...spec.layout }, paint: spec.paint,
+      }, firstSymbol?.id);
+      available.add(spec.key);
+      featureLayers.push(definition.id);
+    }
+
+    if (config.cadastre?.endpoint) {
+      const cadastre = config.cadastre;
+      map.addSource('yvy-cadastral', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+        attribution: cadastre.attribution || '',
+      });
+      map.addLayer({
+        id: OVERLAYS.parcels.id, type: 'line', source: 'yvy-cadastral',
+        paint: { 'line-color': '#e5bd83', 'line-width': ['interpolate', ['linear'], ['zoom'], cadastre.minZoom ?? 13, 0.55, 17, 1.25], 'line-opacity': 0.82 },
+        layout: { visibility: 'visible' }, minzoom: cadastre.minZoom ?? 13,
+      });
+      available.add('parcels');
+      featureLayers.push(OVERLAYS.parcels.id);
+      parcelSourceReady = true;
+      refreshParcels();
+    } else {
+      onCadastreStatus?.('idle');
+    }
+
+    map.addSource('yvy-power', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+      attribution: config.power?.attribution || '© OpenStreetMap contributors',
+    });
+    const firstSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
+    map.addLayer({
+      id: 'yvy-power-areas', type: 'fill', source: 'yvy-power',
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      paint: { 'fill-color': '#b58c54', 'fill-opacity': 0.2, 'fill-outline-color': '#d8b77e' },
+    }, firstSymbol?.id);
+    map.addLayer({
+      id: 'yvy-power-lines', type: 'line', source: 'yvy-power',
+      filter: ['==', ['geometry-type'], 'LineString'],
+      paint: { 'line-color': '#d8b77e', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 2.4], 'line-opacity': 0.9 },
+    }, firstSymbol?.id);
+    map.addLayer({
+      id: 'yvy-power-points', type: 'circle', source: 'yvy-power',
+      filter: ['==', ['geometry-type'], 'Point'],
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 16, 5], 'circle-color': '#e4c18a', 'circle-stroke-color': '#1b2226', 'circle-stroke-width': 1.2 },
+    }, firstSymbol?.id);
+    available.add('power');
+    featureLayers.push('yvy-power-areas', 'yvy-power-lines', 'yvy-power-points');
+    powerSourceReady = true;
+    for (const id of OVERLAYS.power.ids) map.setLayoutProperty(id, 'visibility', powerVisible ? 'visible' : 'none');
+    if (powerVisible) refreshPower();
+    map.on('moveend', () => {
+      window.clearTimeout(parcelTimer);
+      parcelTimer = window.setTimeout(refreshParcels, 250);
+      if (powerVisible) {
+        window.clearTimeout(powerTimer);
+        powerTimer = window.setTimeout(refreshPower, 650);
+      }
+    });
+
+    map.on('click', (event) => {
+      const hits = map.queryRenderedFeatures(event.point, { layers: featureLayers.filter((id) => map.getLayer(id)) });
+      const feature = hits[0];
+      if (!feature) return;
+      const props = feature.properties || {};
+      if (feature.layer.id.startsWith('yvy-power-')) {
+        const title = props.name || 'Infraestructura eléctrica · ' + (props.power || 'elemento');
+        const details = Object.entries(props)
+          .filter(([key, value]) => value !== null && value !== '' && key !== 'name')
+          .slice(0, 7);
+        onFeature?.({ title, details, coordinates: event.lngLat, sourceLabel: config.power?.sourceLabel || 'OpenStreetMap · infraestructura mapeada' });
+        return;
+      }
+      if (feature.layer.id === OVERLAYS.parcels.id) {
+        onFeature?.({
+          title: 'Parcela catastral urbana',
+          details: cadastralDetails(props, config.cadastre?.detailFields),
+          coordinates: event.lngLat,
+          sourceLabel: config.cadastre?.sourceLabel || 'Catastro provincial',
+        });
+        return;
+      }
+      const title = props.name || props['name:es'] || props.class || props.type || 'Elemento urbano';
+      const details = Object.entries(props).filter(([key, value]) => value !== null && value !== '' && !['name', 'name:es'].includes(key)).slice(0, 5);
+      onFeature?.({ title: String(title), details, coordinates: event.lngLat, sourceLabel: 'Cartografía base · OpenStreetMap' });
+    });
+    map.on('mousemove', (event) => {
+      const hits = map.queryRenderedFeatures(event.point, { layers: featureLayers.filter((id) => map.getLayer(id)) });
+      map.getCanvas().style.cursor = hits.length ? 'pointer' : '';
+    });
+  });
+
+  map.setOverlayVisible = (key, visible) => {
+    const definition = OVERLAYS[key];
+    const ids = definition?.ids || (definition?.id ? [definition.id] : []);
+    for (const id of ids) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+    }
+    if (key === 'power') {
+      powerVisible = visible;
+      if (visible) refreshPower();
+      else {
+        powerRequest?.abort();
+        powerRequest = null;
+        lastPowerBounds = '';
+        map.getSource('yvy-power')?.setData({ type: 'FeatureCollection', features: [] });
+        onPowerStatus?.('idle');
+      }
+    }
+  };
+  map.hasOverlay = (key) => available.has(key);
+  return map;
+}

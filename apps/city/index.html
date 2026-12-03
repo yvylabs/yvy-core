@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1015" />
+    <meta name="description" content="Una experiencia urbana 3D para explorar Cerrillos, Salta." />
+    <title>Cerrillos — Yvy City</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Yvy City inicio"><span class="brand-mark">Y</span><span class="brand-name">YVY <b>CITY</b></span></a>
+        <div class="topbar-location"><span class="live-dot"></span><span id="municipality-label">CERRILLOS · SALTA</span></div>
+        <button class="about-button" id="about-open" type="button">CÓMO FUNCIONA <span>↗</span></button>
+      </header>
+      <main class="workspace">
+        <aside class="sidebar">
+          <div class="sidebar-heading">
+            <div class="eyebrow">EXPERIENCIA URBANA</div>
+            <h1 id="city-title">Cerrillos</h1>
+            <p id="city-subtitle">Salta, Argentina</p>
+          </div>
+          <section class="panel-section">
+            <div class="section-title">RECORRIDO</div>
+            <button class="action-row" id="view-reset" type="button"><span class="action-icon">◎</span><span><strong>Vista general</strong><small>Volver al encuadre inicial</small></span><span class="action-chevron">↗</span></button>
+            <button class="action-row" id="north-reset" type="button"><span class="action-icon">N</span><span><strong>Orientar al norte</strong><small>Restablecer perspectiva</small></span></button>
+          </section>
+          <section class="panel-section layers-section">
+            <div class="section-title">CIUDAD</div>
+            <div class="layer-row"><span class="layer-symbol cadastral"></span><span class="layer-copy"><strong>Parcelas catastrales</strong><small>Catastro provincial · urbanas</small></span><label class="switch"><input id="parcels-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol buildings"></span><span class="layer-copy"><strong>Volumetría 3D</strong><small>Edificios de cartografía base</small></span><label class="switch"><input id="buildings-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol green"></span><span class="layer-copy"><strong>Espacios verdes</strong><small>Parques y plazas mapeados</small></span><label class="switch"><input id="parks-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol water"></span><span class="layer-copy"><strong>Agua</strong><small>Hidrografía cartográfica</small></span><label class="switch"><input id="water-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol transit"></span><span class="layer-copy"><strong>Ferrocarril</strong><small>Infraestructura mapeada</small></span><label class="switch"><input id="rail-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
+            <div class="layer-row"><span class="layer-symbol power"></span><span class="layer-copy"><strong>Red eléctrica</strong><small>Líneas y nodos OSM · consulta bajo demanda</small></span><label class="switch"><input id="power-toggle" type="checkbox" /><span class="slider"></span></label></div>
+          </section>
+          <section class="weather-panel" aria-label="Condiciones meteorológicas observadas">
+            <div class="weather-heading"><div class="section-title">ATMÓSFERA · SMN</div><button id="weather-refresh" class="refresh-button" type="button" aria-label="Actualizar observación meteorológica">↻</button></div>
+            <div id="weather-content" class="weather-content" aria-live="polite"><div class="weather-loading">Consultando estaciones oficiales…</div></div>
+            <div class="weather-source">DATOS SMN · CC BY 2.5 AR · OBSERVACIÓN DE ESTACIÓN</div>
+          </section>
+          <section class="data-status">
+            <div class="status-heading"><span class="status-dot"></span> ESTADO DE LA EXPERIENCIA</div>
+            <div class="status-line"><span>Cartografía base</span><b>DISPONIBLE</b></div>
+            <div class="status-line"><span>Catastro provincial</span><b id="cadastre-status" class="pending">CONSULTANDO</b></div>
+            <div class="status-line"><span>Infraestructura eléctrica</span><b id="power-status" class="pending">DESACTIVADA</b></div>
+            <div class="status-line"><span>Datos municipales</span><b class="pending">PENDIENTES</b></div>
+            <div class="status-line"><span>Clima oficial (SMN)</span><b id="weather-status" class="pending">CONSULTANDO</b></div>
+            <div class="status-line"><span>Otros flujos en vivo</span><b class="pending">NO CONECTADOS</b></div>
+          </section>
+          <div class="sidebar-note"><span class="note-mark">i</span><p>La volumetría 3D usa alturas aproximadas derivadas de atributos cartográficos OSM (por ejemplo, altura declarada o cantidad de niveles). No es un relevamiento ni acredita alturas o usos oficiales.</p></div>
+          <details class="source-details">
+            <summary>FUENTES Y CALIDAD DE DATOS</summary>
+            <div class="source-item"><strong>Cartografía urbana</strong><span>OpenStreetMap · OpenFreeMap</span><small>Datos colaborativos · ODbL · cobertura variable según edición</small></div>
+            <div class="source-item"><strong>Parcelas catastrales</strong><span>Dirección General de Inmuebles · Salta</span><small>Consulta dinámica por extensión visible · licencia comercial no confirmada</small></div>
+            <div class="source-item"><strong>Infraestructura eléctrica</strong><span>OpenStreetMap · Overpass API</span><small>Consulta bajo demanda · prototipo sin SLA · no informa operación ni cortes</small></div>
+            <div class="source-item"><strong>Observación meteorológica</strong><span>Servicio Meteorológico Nacional</span><small>Estación más cercana · CC BY 2.5 AR · distancia informada en el panel</small></div>
+            <p class="source-rule">La ausencia de un elemento en una capa no demuestra que no exista. Cada dato conserva su escala, fecha y limitaciones.</p>
+          </details>
+          <div class="sidebar-bottom"><span>YVY LABS</span><span>CIUDAD · 0.3</span></div>
+        </aside>
+        <section class="map-stage" aria-label="Experiencia urbana 3D de Cerrillos">
+          <div id="map"></div>
+          <div class="map-top-left"><span class="map-context">CERRILLOS</span><span class="map-divider"></span><span class="map-context muted">EXPLORACIÓN 3D</span></div>
+          <div class="map-controls"><button id="zoom-in" type="button" aria-label="Acercar">+</button><button id="zoom-out" type="button" aria-label="Alejar">−</button></div>
+          <div class="map-hint">SELECCIONÁ UN ELEMENTO DEL MAPA PARA EXPLORARLO</div>
+          <div class="map-attribution">© OpenStreetMap contributors · OpenFreeMap</div>
+        </section>
+      </main>
+      <div class="modal-backdrop" id="about-modal" hidden>
+        <section class="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+          <button class="modal-close" id="about-close" type="button" aria-label="Cerrar">×</button>
+          <div class="eyebrow">YVY CITY · CERRILLOS</div><h2 id="about-title">Una ciudad, varias capas de evidencia.</h2>
+          <p>Yvy City toma como referencia la experiencia de BairesGrid: una maqueta urbana 3D que combina geografía, infraestructura y señales de actividad. Cada fuente se incorpora por separado y conserva su procedencia.</p>
+          <h3>Qué estás viendo ahora</h3>
+          <ul><li><b>Real:</b> geometrías de calles, edificios, espacios verdes, agua y ferrocarril disponibles en la cartografía OpenStreetMap/OpenFreeMap.</li><li><b>Real:</b> infraestructura eléctrica que esté mapeada en OpenStreetMap (líneas, subestaciones, centrales, torres y postes). No informa estado operativo ni cortes de suministro.</li><li><b>Real:</b> parcelas urbanas consultadas al servicio catastral provincial de Salta. La consulta es dinámica y se limita al área visible; la fuente no declara en sus metadatos una licencia de redistribución comercial.</li><li><b>Real:</b> observaciones meteorológicas oficiales del SMN. Se muestra la estación más cercana y su distancia; no se presenta como medición exacta de Cerrillos.</li><li><b>Ilustrativo:</b> la volumetría 3D depende de alturas aproximadas derivadas de atributos cartográficos OSM; no es un catastro ni un relevamiento de alturas oficial.</li><li><b>Pendiente:</b> validación formal de derechos de reutilización comercial del servicio catastral, datos municipales propios, equipamientos, infraestructura, movilidad y otras fuentes dinámicas de Cerrillos.</li></ul>
+          <p class="modal-foot">Cada dato municipal incorporado deberá mostrar fuente, fecha de actualización, cobertura y condición de uso.</p>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

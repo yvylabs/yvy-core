@@ -1,0 +1,93 @@
+# Fuentes de datos
+
+Registro de fuentes activas en Yvy City. Cada incorporación debe conservar procedencia, cobertura, fecha de observación o corte y condiciones de reutilización.
+
+## Cartografía base
+
+- **Proveedor de estilo y tiles:** OpenFreeMap, estilo Liberty.
+- **Datos cartográficos:** OpenStreetMap contributors.
+- **Uso en la aplicación:** calles, edificios, parques, agua y ferrocarril, según disponibilidad de cada tesela.
+- **Licencia de los datos OSM:** Open Database License (ODbL).
+- **Atribución visible:** © OpenStreetMap contributors · OpenFreeMap.
+- **Límite:** la existencia de un objeto en OSM no acredita que sea un registro oficial municipal.
+
+## Infraestructura eléctrica cartografiada — OpenStreetMap
+
+- **Consulta:** Overpass API, endpoint `https://ovp.dresel.systems/api-sa/interpreter`.
+- **Elementos:** líneas eléctricas, cables, subestaciones, centrales, generadores, torres y postes que estén mapeados en OpenStreetMap.
+- **Uso:** consulta dinámica bajo demanda por extensión visible del mapa a partir de zoom 12; el usuario debe activar la capa. Las respuestas se cachean en memoria del navegador (8 extensiones recientes) y cada consulta tiene timeout de 25 s.
+- **Atribución/licencia:** © OpenStreetMap contributors; datos bajo ODbL.
+- **Límite:** la cobertura depende de la edición colaborativa de OSM. Un elemento ausente no significa que la infraestructura no exista. Los atributos no prueban estado operativo, tensión, titularidad ni capacidad si no están expresamente informados.
+- **Estado:** conexión implementada y desactivada por defecto. El endpoint regional sudamericano publica datos derivados de actualizaciones diarias; requiere validación funcional y de carga en navegador.
+- **Límite operativo:** las instancias públicas son infraestructura comunitaria compartida, no un servicio con SLA. La política de Overpass recomienda limitar consultas, cachear y usar servicio propio o pago para uso comercial sostenido. El cliente web es una etapa de prototipo; antes de producción, migrar las consultas a un backend Yvy con caché compartida, rate limit y proveedor/instancia contratada o autohospedada.
+
+## Observaciones meteorológicas
+
+- **Organismo:** Servicio Meteorológico Nacional (SMN), Argentina.
+- **Endpoint:** `https://ws.smn.gob.ar/map_items/weather`.
+- **Contenido:** observaciones actuales de estaciones meteorológicas oficiales, con coordenadas y variables como temperatura, humedad, presión, visibilidad y viento.
+- **Licencia:** CC BY 2.5 Argentina para los datos abiertos del SMN.
+- **Uso en la aplicación:** se selecciona la estación con coordenadas válidas más cercana al centro configurado del municipio. Se muestra el nombre de la estación y su distancia en kilómetros.
+- **Límite:** la observación pertenece a la estación informada por el SMN. No se interpola ni se presenta como una medición puntual dentro del municipio. Si no hay una estación a menos de 100 km o la fuente no responde, el panel informa que el dato no está disponible.
+- **Atribución visible:** SMN · observación de estación.
+- **Documentación del endpoint:** https://smn.argentina.apidocs.ar/operations/get-smn-weather
+- **Política de datos del SMN:** https://servicios.infoleg.gob.ar/infolegInternet/anexos/360000-364999/361173/disp25.pdf
+
+## Fuentes pendientes de validación
+
+Siguen pendientes datos de energía y cortes eléctricos locales, tránsito, vuelos, transporte público, sensores, obras y normativa municipal de Cerrillos. La capa catastral provincial ya tiene una consulta dinámica implementada, pero su validación funcional y sus condiciones de reutilización comercial siguen pendientes. La conexión de cada fuente requiere confirmar cobertura geográfica, frecuencia, licencia, estabilidad técnica y posibilidad de uso comercial.
+
+## Fuentes candidatas para la siguiente iteración
+
+### Altura y superficie construida — GHSL / JRC
+
+- **Producto:** GHS-BUILT-H R2023A.
+- **Época:** 2018.
+- **Resolución disponible consultada:** 100 m.
+- **Variable:** altura media del entorno construido por celda.
+- **Uso posible:** caracterización de tejido urbano y estimación agregada por manzana o zona, con metodología explícita.
+- **Límite:** no es altura individual de cada edificio y no debe convertirse directamente en extrusiones por parcela. Su resolución es demasiado gruesa para atribuir una altura precisa a cada construcción.
+- **Licencia/uso:** reutilización autorizada con reconocimiento de la fuente, conforme a las condiciones de reutilización de la Comisión Europea.
+- **Referencia:** https://human-settlement.emergency.copernicus.eu/download.php?ds=builtH
+- **Cita del producto:** Pesaresi, M.; Politis, P. (2023), GHS-BUILT-H R2023A, European Commission, Joint Research Centre. DOI: 10.2905/85005901-3A49-48DD-9D19-6261354F56FE.
+- **Estado:** no integrado todavía. Requiere descargar el recorte que cubre Cerrillos, inspeccionar NoData/valores y documentar el método de agregación antes de visualizarlo.
+
+### Catastro provincial — Dirección General de Inmuebles de Salta
+
+- **Servicio:** Mapa Catastral de Salta (ArcGIS MapServer).
+- **Capa identificada:** `Parcelas Urbanas`, layer ID 2.
+- **Campos visibles en metadatos:** departamento, catastro, localidad, sección, manzana, parcela, finca y número de puerta, entre otros.
+- **Capacidades declaradas:** consulta y formatos JSON, GeoJSON y PBF.
+- **Servicio:** https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer
+- **Metadatos de la capa urbana:** https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer/2?f=pjson
+- **Estado:** candidato prioritario para incorporar límites parcelarios oficiales, pero todavía no se verificó una extracción acotada a Cerrillos ni se identificó una licencia explícita de reutilización comercial. No se publica ni redistribuye hasta resolver ambas condiciones.
+
+### Geoportal provincial IDESA
+
+- **Servicio:** GeoServer provincial con servicios WMS/WFS y catálogo de capas.
+- **URL:** https://geoportal.salta.gob.ar/geoserver/
+- **Estado:** fuente institucional candidata. Las capas específicas para Cerrillos, sus metadatos y condiciones de reutilización deben validarse antes de integrarlas.
+
+## Catastro urbano provincial — capa dinámica
+
+- **Organismo:** Dirección General de Inmuebles, Gobierno de Salta.
+- **Servicio:** `Servicio_GIS/Mapa_Catastral_Salta/MapServer/2` — capa `Parcelas Urbanas`.
+- **Consulta:** ArcGIS REST Query, geometría de la extensión visible del mapa, salida GeoJSON en EPSG:4326.
+- **Filtro:** `TIPO = 0` (Urbano).
+- **Atributos usados:** identificador de catastro, localidad, sección, manzana, parcela, finca y fecha de modificación, cuando estén disponibles.
+- **Uso en Yvy City:** consulta bajo demanda a medida que se navega; no se descargan ni almacenan copias permanentes del catastro.
+- **Atribución:** Dirección General de Inmuebles · Gobierno de la Provincia de Salta.
+- **Límite jurídico:** los metadatos técnicos del servicio no especifican una licencia abierta ni una autorización expresa de redistribución comercial. La capa se mantiene como consulta de referencia y no se empaqueta ni redistribuye. Antes de ofrecerla como componente comercial estable, corresponde obtener confirmación escrita del organismo.
+- **Límite geográfico:** el servicio devuelve parcelas urbanas que intersectan la extensión visible; todavía no se dispone de un polígono oficial validado para recortar estrictamente el ejido urbano de Cerrillos. No debe interpretarse como cobertura catastral completa del municipio.
+- **Estado:** conexión implementada; validación de disponibilidad, CORS y comportamiento real en navegador pendiente.
+
+## Cartografía censal de localidades — INDEC (candidata)
+
+- **Capa:** Localidades censales, INDEC / GeoNode.
+- **Geometría:** delimitación estadística basada en continuidad física de edificaciones y red de circulación.
+- **Atributos:** localidad (`nam`), departamento (`dpto`), jurisdicción (`jur`) y códigos geográficos.
+- **Uso potencial:** contraste de la extensión urbana de la localidad censal Cerrillos; no equivale automáticamente al ejido municipal ni a la jurisdicción catastral.
+- **Fuente y atribución:** Instituto Nacional de Estadística y Censos (2022), Cartografía y códigos geográficos del Sistema Estadístico Nacional; se debe incluir la fuente original.
+- **Límite:** la ficha de metadatos indica licencia no especificada y advierte que la cartografía censal fue elaborada con fines estadísticos. No se incorpora al producto ni se redistribuye hasta aclarar condiciones de uso.
+- **Estado:** candidata para contraste territorial, no integrada.
+- **Referencia:** https://geonode.indec.gob.ar/layers/geonode_data:geonode:localidades_censales

@@ -112,3 +112,28 @@ jobs:
       - uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
+
+  city:
+    name: Yvy City · tests + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: install city dependencies
+        working-directory: apps/city
+        run: npm install --no-audit --no-fund
+      - name: test city data adapters
+        working-directory: apps/city
+        run: npm test
+      - name: build city application
+        working-directory: apps/city
+        run: npm run build
+      - name: city artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yvy-city-${{ github.sha }}
+          path: apps/city/dist
+          retention-days: 7
