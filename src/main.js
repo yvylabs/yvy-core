@@ -40,6 +40,7 @@ const map = createCityMap('map', municipality, (feature) => {
     empty: 'SIN ELEMENTOS',
     zoom: 'ACERCAR · Z12+',
     error: 'NO DISPONIBLE',
+    idle: 'DESACTIVADA',
   };
   element.textContent = labels[status] || 'NO DISPONIBLE';
   element.classList.toggle('pending', status !== 'connected');
