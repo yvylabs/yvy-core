@@ -19,7 +19,7 @@ def source_entries(value: Any) -> list[dict]:
 
 def is_osm_sourced(properties: dict) -> bool:
     for source in source_entries(properties.get("sources")):
-        dataset = str(source.get("dataset") or "").strip().lower()
+        dataset = str(source.get("dataset") or "").strip().lower().strip(" ,")
         provider = str(source.get("provider") or "").strip().lower()
         if dataset in {"openstreetmap", "osm"} or provider in {"openstreetmap", "osm"}:
             return True
@@ -33,6 +33,7 @@ def prepare_overlay(document: dict) -> tuple[dict, dict]:
     overlay = []
     excluded_osm = 0
     missing_source = 0
+    excluded_unknown_source = 0
     for index, feature in enumerate(document["features"]):
         if feature.get("type") != "Feature":
             raise ValueError(f"Feature {index} is not a GeoJSON Feature")
@@ -42,6 +43,8 @@ def prepare_overlay(document: dict) -> tuple[dict, dict]:
         sources = source_entries(properties.get("sources"))
         if not sources:
             missing_source += 1
+            excluded_unknown_source += 1
+            continue
         if is_osm_sourced(properties):
             excluded_osm += 1
             continue
@@ -50,6 +53,7 @@ def prepare_overlay(document: dict) -> tuple[dict, dict]:
     stats = {
         "feature_count": len(overlay),
         "excluded_openstreetmap_sourced": excluded_osm,
+        "excluded_without_source_metadata": excluded_unknown_source,
         "features_without_source_metadata": missing_source,
         "deduplication_method": "exclude features with an OpenStreetMap source; Overture conflation prioritizes OSM",
         "residual_overlap_note": "Non-OSM footprints may still require local visual QA against the basemap; no geometric claim of zero overlap is made.",
