@@ -75,8 +75,11 @@ function renderWeather(container, station) {
 }
 
 export async function loadNearestWeather({ center, container, status }) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const response = await fetch(WEATHER_URL, {
+      signal: controller.signal,
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
@@ -98,5 +101,7 @@ export async function loadNearestWeather({ center, container, status }) {
     status.textContent = 'NO DISPONIBLE';
     status.classList.add('pending');
     return null;
+  } finally {
+    clearTimeout(timeout);
   }
 }
