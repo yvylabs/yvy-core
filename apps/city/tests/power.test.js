@@ -82,3 +82,15 @@ test('municipal map opens on the urban center of San José de los Cerrillos', ()
   assert.ok(Math.abs(longitude - (-65.48803)) < 0.001);
   assert.ok(Math.abs(latitude - (-24.90372)) < 0.001);
 });
+
+import { getOvertureTilesetUrl } from '../src/data/overture.js';
+
+test('accepts only public HTTPS PMTiles endpoints', () => {
+  assert.equal(getOvertureTilesetUrl('https://data.example.org/cerrillos.pmtiles'), 'https://data.example.org/cerrillos.pmtiles');
+  assert.equal(getOvertureTilesetUrl(''), null);
+  assert.equal(getOvertureTilesetUrl(undefined), null);
+  assert.equal(getOvertureTilesetUrl('http://data.example.org/cerrillos.pmtiles'), null);
+  assert.equal(getOvertureTilesetUrl('https://user:secret@data.example.org/cerrillos.pmtiles'), null);
+  assert.equal(getOvertureTilesetUrl('https://data.example.org/cerrillos.geojson'), null);
+  assert.equal(getOvertureTilesetUrl('not a url'), null);
+});
