@@ -25,12 +25,14 @@ Yvy City es un producto web municipal autónomo para equipos de gobierno y plani
 ### P0 — Base confiable
 
 - Escena MapLibre/OpenFreeMap con navegación, orientación y selección contextual.
-- Reutilización de la extrusión 3D del estilo; excluir objetos marcados para no renderizar en 3D.
+- Reutilizar la extrusión 3D del estilo para edificios con altura cartográfica.
+- Completar la lectura volumétrica con una capa diferenciada para huellas sin altura: 3,2 m por nivel cuando exista `building:levels`/`levels`; fallback ilustrativo de 3,2 m cuando no haya niveles. No presentar estas alturas como observadas.
+- El control de edificios conmuta ambas capas; excluir objetos `hide_3d` y evitar doble extrusión.
 - Estados diferenciados: cargando, disponible, vacío, fuera de escala, desactivado y no disponible.
 - Panel de procedencia y limitaciones.
 - Diseño responsive, controles accesibles por teclado y foco visible.
 
-**Criterio de aceptación:** no hay doble extrusión, no se inventan alturas, el mapa no muestra estados de fuente como si fueran telemetría y la UI distingue ausencia de datos de error.
+**Criterio de aceptación:** no hay doble extrusión, las alturas medidas/etiquetadas se distinguen de las alturas modeladas, el fallback volumétrico se declara como ilustrativo, el mapa no muestra estados de fuente como si fueran telemetría y la UI distingue ausencia de datos de error.
 
 ### P1 — Evidencia urbana
 
