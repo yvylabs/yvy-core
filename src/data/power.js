@@ -1,4 +1,12 @@
-const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+const DEFAULT_OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+const RESPONSE_CACHE_LIMIT = 8;
+const responseCache = new Map();
+
+function cacheResult(key, value) {
+  responseCache.delete(key);
+  responseCache.set(key, value);
+  while (responseCache.size > RESPONSE_CACHE_LIMIT) responseCache.delete(responseCache.keys().next().value);
+}
 
 export function toGeoJson(elements) {
   const features = [];
@@ -9,6 +17,7 @@ export function toGeoJson(elements) {
       geometry = { type: 'Point', coordinates: [element.lon, element.lat] };
     } else if (element.type === 'way' && Array.isArray(element.geometry) && element.geometry.length >= 2) {
       const coordinates = element.geometry.map((point) => [point.lon, point.lat]);
+      if (coordinates.some(([lon, lat]) => !Number.isFinite(lon) || !Number.isFinite(lat))) continue;
       const closed = coordinates.length >= 4
         && coordinates[0][0] === coordinates.at(-1)[0]
         && coordinates[0][1] === coordinates.at(-1)[1];
@@ -27,22 +36,42 @@ export function toGeoJson(elements) {
   return { type: 'FeatureCollection', features };
 }
 
-export async function fetchPowerInfrastructure(bounds, signal) {
+export async function fetchPowerInfrastructure(bounds, signal, options = {}) {
   const south = bounds.getSouth();
   const west = bounds.getWest();
   const north = bounds.getNorth();
   const east = bounds.getEast();
-  const bbox = [south, west, north, east].join(',');
+  const bbox = [south, west, north, east].map((value) => value.toFixed(4)).join(',');
+  const cacheKey = bbox;
+  if (responseCache.has(cacheKey)) {
+    const cached = responseCache.get(cacheKey);
+    responseCache.delete(cacheKey);
+    responseCache.set(cacheKey, cached);
+    return cached;
+  }
   const query = `[out:json][timeout:20];(
     way["power"~"^(line|minor_line|cable)$"](${bbox});
     way["power"~"^(substation|plant|generator)$"](${bbox});
     node["power"~"^(substation|plant|generator|tower|pole)$"](${bbox});
   );out body geom;`;
-  const url = new URL(OVERPASS_URL);
+  const url = new URL(options.endpoint || DEFAULT_OVERPASS_URL);
   url.searchParams.set('data', query);
-  const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error('OpenStreetMap Overpass HTTP ' + response.status);
-  const payload = await response.json();
-  if (!Array.isArray(payload.elements)) throw new Error('Respuesta Overpass inválida');
-  return toGeoJson(payload.elements);
+  const controller = new AbortController();
+  const relayAbort = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener('abort', relayAbort, { once: true });
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs || 25000);
+  try {
+    const response = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('OpenStreetMap Overpass HTTP ' + response.status);
+    const payload = await response.json();
+    if (payload.remark) throw new Error('Overpass: ' + payload.remark);
+    if (!Array.isArray(payload.elements)) throw new Error('Respuesta Overpass inválida');
+    const result = toGeoJson(payload.elements);
+    cacheResult(cacheKey, result);
+    return result;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', relayAbort);
+  }
 }
