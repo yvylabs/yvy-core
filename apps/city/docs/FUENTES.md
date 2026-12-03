@@ -46,6 +46,8 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 
 - **Capa administrativa:** IDE provincial, servicio ArcGIS FeatureServer `IDE/Límites_Municipales/FeatureServer/0`, capa poligonal `Limites Municipales`.
 - **Atributos publicados:** `NOMBRE`, `LEY`, `DEPARTAMENTO`, además de fechas y usuarios de edición.
+- **Sistema de referencia nativo declarado:** WKID 22173 (unidades métricas); cualquier transformación a EPSG:4326 debe validarse contra puntos de control antes de usar la geometría para recortes.
+- **Metadatos de licencia:** el recurso `ItemInfo` deja vacío `licenseInfo` y también `accessInformation`; no se encontró una licencia de reutilización explícita.
 - **Referencia REST:** https://sigsa.inmuebles.gov.ar/server/rest/services/IDE/L%C3%ADmites_Municipales/FeatureServer/0
 - **Uso potencial:** delimitar el municipio como jurisdicción administrativa y evitar confundirlo con el departamento Cerrillos.
 - **Estado:** fuente institucional identificada; aún no integrada. Falta probar consulta filtrada por `NOMBRE`, validar geometría/CRS, fecha de actualización y obtener condiciones escritas de reutilización comercial. La existencia del endpoint no implica licencia abierta.
