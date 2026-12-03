@@ -1,4 +1,5 @@
 import './style.css';
+import maplibregl from 'maplibre-gl';
 import { municipality } from './config/municipality.js';
 import { createCityMap } from './map.js';
 
@@ -7,48 +8,18 @@ $('#municipality-label').textContent = municipality.name.toUpperCase() + ' · ' 
 $('#city-title').textContent = municipality.name;
 $('#city-subtitle').textContent = municipality.province + ', ' + municipality.country;
 
-let toastTimer;
-function toast(message) {
-  const node = $('#toast');
-  node.textContent = message;
-  node.classList.add('visible');
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => node.classList.remove('visible'), 2800);
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
 
 const map = createCityMap('map', municipality, (feature) => {
   const lines = feature.details.map(([key, value]) => '<div class="feature-row"><span>' + escapeHtml(key.replaceAll('_', ' ')) + '</span><b>' + escapeHtml(String(value)) + '</b></div>').join('');
-  new (window.maplibregl?.Popup || Object)(/* popup is created through map below */);
-  const content = document.createElement('div');
-  content.className = 'feature-popup';
-  content.innerHTML = '<strong>' + escapeHtml(feature.title) + '</strong>' + lines + '<small>Cartografía base · OpenStreetMap</small>';
-  new maplibreglPopup(map, content, feature.coordinates);
+  const html = '<div class="feature-popup"><strong>' + escapeHtml(feature.title) + '</strong>' + lines + '<small>Cartografía base · OpenStreetMap</small></div>';
+  new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '280px' })
+    .setLngLat(feature.coordinates)
+    .setHTML(html)
+    .addTo(map);
 });
-
-function escapeHtml(value) {
-  return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-}
-function maplibreglPopup(mapInstance, content, coordinates) {
-  // Use the popup class exposed by the imported map module through the map instance.
-  const popup = document.createElement('div');
-  popup.className = 'maplibregl-popup-content';
-  popup.append(content);
-  const shell = document.createElement('div');
-  shell.className = 'maplibregl-popup maplibregl-popup-anchor-bottom';
-  shell.append(popup);
-  const close = document.createElement('button');
-  close.className = 'maplibregl-popup-close-button';
-  close.type = 'button'; close.textContent = '×';
-  close.addEventListener('click', () => shell.remove());
-  popup.prepend(close);
-  const point = mapInstance.project(coordinates);
-  shell.style.position = 'absolute';
-  shell.style.left = point.x + 'px';
-  shell.style.top = point.y + 'px';
-  shell.style.transform = 'translate(-50%, -100%)';
-  $('#map').append(shell);
-  mapInstance.once('move', () => shell.remove());
-}
 
 $('#zoom-in').addEventListener('click', () => map.zoomIn({ duration: 250 }));
 $('#zoom-out').addEventListener('click', () => map.zoomOut({ duration: 250 }));

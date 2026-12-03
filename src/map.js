@@ -32,11 +32,11 @@ export function createCityMap(container, config, onFeature) {
     const specs = [
       {
         key: 'buildings', paint: {
-          'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8], 0, '#687780', 24, '#93a4a8', 80, '#c1cbc7'],
-          'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
-          'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+          'fill-extrusion-color': ['interpolate', ['linear'], ['to-number', ['get', 'render_height'], 0], 0, '#687780', 24, '#93a4a8', 80, '#c1cbc7'],
+          'fill-extrusion-height': ['to-number', ['get', 'render_height'], 0],
+          'fill-extrusion-base': ['to-number', ['get', 'render_min_height'], 0],
           'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true,
-        }, layout: {}, minzoom: 14,
+        }, layout: {}, minzoom: 14, filter: ['all', ['has', 'render_height'], ['>', ['to-number', ['get', 'render_height'], 0], 0]],
       },
       { key: 'parks', paint: { 'fill-color': '#6d967b', 'fill-opacity': 0.42, 'fill-outline-color': '#a3c4a7' }, layout: {}, minzoom: 10 },
       { key: 'water', paint: { 'fill-color': '#477d91', 'fill-opacity': 0.52, 'fill-outline-color': '#8ab5c1' }, layout: {}, minzoom: 8 },
