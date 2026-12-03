@@ -2,7 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { fetchPowerInfrastructure } from './data/power.js';
 import { Protocol } from 'pmtiles';
-import { getOvertureTilesetUrl } from './data/overture.js';
+import { classifyOvertureVerticalEvidence, getOvertureTilesetUrl } from './data/overture.js';
 
 const OVERTURE_URL = getOvertureTilesetUrl(import.meta.env?.VITE_OVERTURE_BUILDINGS_URL);
 if (OVERTURE_URL) {
@@ -353,19 +353,20 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         return;
       }
       if (feature.layer.id === OVERLAYS.buildings.ids[2]) {
-        const height = Number(props.height);
+        const vertical = classifyOvertureVerticalEvidence(props);
         const floors = Number(props.num_floors);
-        const hasHeight = Number.isFinite(height) && height > 0;
         const hasFloors = Number.isFinite(floors) && floors > 0;
-        const verticalEvidence = hasHeight ? 'Altura de fuente: ' + height + ' m' : hasFloors ? 'Estimación: ' + floors + ' niveles × 3,2 m' : 'Volumen ilustrativo: 3,2 m';
+        const sourceLabel = vertical.kind === 'source-height'
+          ? 'Overture Maps · atributo vertical de fuente'
+          : 'Overture Maps · volumetría estimada/ilustrativa';
         const details = [
           ['Fuente', 'Overture Maps Buildings'],
-          ['Altura representada', verticalEvidence],
+          ['Altura representada', vertical.label],
           ['Niveles informados', hasFloors ? floors : 'No informado'],
-          ['Altura base', props.min_height ?? 'No informada'],
+          ['Altura base', vertical.base > 0 ? vertical.base + ' m' : 'No informada'],
         ];
         const title = props.name || props['name:es'] || 'Edificio · Overture';
-        onFeature?.({ title: String(title), details, coordinates: event.lngLat, sourceLabel: hasHeight ? 'Overture Maps · atributo vertical de fuente' : 'Overture Maps · volumetría estimada/ilustrativa' });
+        onFeature?.({ title: String(title), details, coordinates: event.lngLat, sourceLabel });
         return;
       }
       if (feature.layer.id === OVERLAYS.buildings.ids[0] || feature.layer.id === OVERLAYS.buildings.ids[1]) {
