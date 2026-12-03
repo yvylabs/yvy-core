@@ -88,7 +88,6 @@ def main() -> None:
     manifest = {
         "dataset": "Overture Maps Buildings",
         "release": release,
-        "schema": "v2.0.0",
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         "area_of_interest_bbox_wgs84": [-65.54, -24.95, -65.43, -24.86],
         "license": "ODbL-1.0",
