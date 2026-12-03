@@ -34,10 +34,16 @@ jobs:
       - name: Download only the source tile intersecting Cerrillos
         run: |
           mkdir -p build/ghsl/source
-          curl --fail --location --retry 3 --retry-delay 2 \
-            'https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10/V1-0/tiles/GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10_V1_0_R13_C12.zip' \
-            --output build/ghsl/source/ghsl-r13-c12.zip
-          unzip -q build/ghsl/source/ghsl-r13-c12.zip -d build/ghsl/source/extracted
+          python - <<'PY' >> "$GITHUB_ENV"
+          import sys
+          sys.path.insert(0, "apps/city/data/ghsl")
+          from prepare_overlay import SOURCE_URL, SOURCE_TILE
+          print(f"GHSL_SOURCE_URL={SOURCE_URL}")
+          print(f"GHSL_SOURCE_TILE={SOURCE_TILE}")
+          PY
+          curl --fail --location --retry 3 --retry-delay 2 "$GHSL_SOURCE_URL" \
+            --output "build/ghsl/source/$GHSL_SOURCE_TILE"
+          unzip -q "build/ghsl/source/$GHSL_SOURCE_TILE" -d build/ghsl/source/extracted
           mapfile -t rasters < <(find build/ghsl/source/extracted -type f -iname '*.tif')
           test "${#rasters[@]}" -eq 1
           echo "GHSL_INPUT=${rasters[0]}" >> "$GITHUB_ENV"
