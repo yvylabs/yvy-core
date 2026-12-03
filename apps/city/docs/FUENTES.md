@@ -42,6 +42,17 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Documentación del endpoint:** https://smn.argentina.apidocs.ar/operations/get-smn-weather
 - **Política de datos del SMN:** https://servicios.infoleg.gob.ar/infolegInternet/anexos/360000-364999/361173/disp25.pdf
 
+## Límites municipales y ejido urbano — Dirección General de Inmuebles / Municipio de Cerrillos
+
+- **Capa administrativa:** IDE provincial, servicio ArcGIS FeatureServer `IDE/Límites_Municipales/FeatureServer/0`, capa poligonal `Limites Municipales`.
+- **Atributos publicados:** `NOMBRE`, `LEY`, `DEPARTAMENTO`, además de fechas y usuarios de edición.
+- **Referencia REST:** https://sigsa.inmuebles.gov.ar/server/rest/services/IDE/L%C3%ADmites_Municipales/FeatureServer/0
+- **Uso potencial:** delimitar el municipio como jurisdicción administrativa y evitar confundirlo con el departamento Cerrillos.
+- **Estado:** fuente institucional identificada; aún no integrada. Falta probar consulta filtrada por `NOMBRE`, validar geometría/CRS, fecha de actualización y obtener condiciones escritas de reutilización comercial. La existencia del endpoint no implica licencia abierta.
+- **Ejido urbano:** el Plan de Desarrollo Urbano Ambiental de Cerrillos (2015) documenta que el análisis urbano se realizó sobre el sector urbano definido por la Dirección General de Inmuebles, no sobre todo el departamento. La Ordenanza 379/2016 define límites del ejido urbano y zonas urbana, suburbana, rural y mixta.
+- **Referencias normativas/documentales:** https://www.mininterior.gov.ar/planificacion/pdf/planes-loc/SALTA/Plan-de-desarrollo-Urbano-Ambiental-de-Cerrillos-Volumen-II.pdf y https://www.colarqsalta.org.ar/public/descargas/normativas/edilicias/ORD%20379_Plan%20de%20Desarrollo%20Urbano%20Ambiental.pdf
+- **Regla de producto:** municipio, ejido urbano, localidad censal y departamento son geometrías/unidades distintas. No sustituir una por otra ni derivar el polígono urbano desde el límite departamental.
+
 ## Fuentes pendientes de validación
 
 Siguen pendientes datos de energía y cortes eléctricos locales, tránsito, vuelos, transporte público, sensores, obras y normativa municipal de Cerrillos. La capa catastral provincial ya tiene una consulta dinámica implementada, pero su validación funcional y sus condiciones de reutilización comercial siguen pendientes. La conexión de cada fuente requiere confirmar cobertura geográfica, frecuencia, licencia, estabilidad técnica y posibilidad de uso comercial.
@@ -56,7 +67,8 @@ Siguen pendientes datos de energía y cortes eléctricos locales, tránsito, vue
 - **Uso posible:** caracterizar continuidad y distribución del tejido construido, sin confundir celdas raster con huellas de edificios o parcelas.
 - **Licencia:** datos abiertos del JRC; reutilización autorizada con reconocimiento de la fuente.
 - **Referencias:** https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php y https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_C
-- **Estado:** no integrado. Requiere descargar el tile oficial de 100 × 100 km que contiene Cerrillos, validar CRS/NoData/rangos, recortar con un polígono de estudio autorizado y publicar como COG o tiles raster. No se incorpora a Git como binario pesado.
+- **Distribución:** GeoTIFF por tiles de 100 × 100 km; el tile index oficial permite identificar el recorte sin descargar el mosaico global. La distribución 10 m E2018 usa World Mollweide (ESRI:54009), Byte, valores 0–100 y NoData 255.
+- **Estado:** no integrado. Requiere identificar y descargar el tile oficial, validar CRS/NoData/rangos, recortar con el polígono urbano o administrativo correcto según el análisis y publicar como COG o tiles raster. No se incorpora a Git como binario pesado.
 
 ### Altura y superficie construida — GHSL / JRC
 
@@ -97,7 +109,7 @@ Siguen pendientes datos de energía y cortes eléctricos locales, tránsito, vue
 - **Uso en Yvy City:** consulta bajo demanda a medida que se navega; no se descargan ni almacenan copias permanentes del catastro.
 - **Atribución:** Dirección General de Inmuebles · Gobierno de la Provincia de Salta.
 - **Límite jurídico:** los metadatos técnicos del servicio no especifican una licencia abierta ni una autorización expresa de redistribución comercial. La capa se mantiene como consulta de referencia y no se empaqueta ni redistribuye. Antes de ofrecerla como componente comercial estable, corresponde obtener confirmación escrita del organismo.
-- **Límite geográfico:** el servicio devuelve parcelas urbanas que intersectan la extensión visible; todavía no se dispone de un polígono oficial validado para recortar estrictamente el ejido urbano de Cerrillos. No debe interpretarse como cobertura catastral completa del municipio.
+- **Límite geográfico:** el servicio devuelve parcelas urbanas que intersectan la extensión visible. Se identificó una capa institucional separada de límites municipales, pero aún no se validó su geometría para Cerrillos ni el polígono legal del ejido urbano. No debe interpretarse como cobertura catastral completa del municipio.
 - **Estado:** conexión implementada; validación de disponibilidad, CORS y comportamiento real en navegador pendiente.
 
 ## Cartografía censal de localidades — INDEC (candidata)
