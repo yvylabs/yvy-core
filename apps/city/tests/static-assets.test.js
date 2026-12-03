@@ -55,9 +55,10 @@ test('GHSL map overlay uses the same documented study extent and starts hidden',
   assert.equal(config.epoch, manifest.epoch);
   assert.equal(config.resolution_m, manifest.resolution_m);
   assert.equal(config.output_image, '/data/cerrillos-ghsl-built-2018.png');
-  assert.match(mapSource, /type: 'image'[\\s\\S]*?coordinates: \\[\\[ghslWest, ghslNorth\\]/);
-  assert.match(mapSource, /'raster-opacity': 0\\.68/);
-  assert.match(mapSource, /layout: \\{ visibility: 'none' \\}/);
+  assert.ok(mapSource.includes("type: 'image'"));
+  assert.ok(mapSource.includes('coordinates: [[ghslWest, ghslNorth]'));
+  assert.ok(mapSource.includes("'raster-opacity': 0.68"));
+  assert.ok(mapSource.includes("layout: { visibility: 'none' }"));
   assert.match(html, /id="ghsl-toggle"/);
   assert.match(html, /id="ghsl-legend"/);
 });
