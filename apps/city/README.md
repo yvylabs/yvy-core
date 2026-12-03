@@ -54,7 +54,7 @@ No convertir datos regionales en indicadores municipales, no inferir cero ante f
 1. Publicar `cerrillos-buildings.pmtiles` en un bucket/host propio con soporte de solicitudes HTTP Range y CORS para el dominio de Yvy City.
 2. Configurar `VITE_OVERTURE_BUILDINGS_URL` con la URL HTTPS pública del archivo antes del build.
 3. El cliente valida que la URL sea HTTPS, sin credenciales embebidas y con extensión `.pmtiles`.
-4. Cuando el endpoint está configurado, Overture sustituye las extrusiones edilicias de la cartografía base para evitar dibujar dos veces las huellas. El control «Edificios 3D» conmuta la capa regional.
+4. El pipeline excluye del overlay los registros cuya fuente es OpenStreetMap. Así se conservan las extrusiones OSM con altura cartográfica y Overture aporta huellas complementarias; la conflación de Overture prioriza OSM. El control «Edificios 3D» conmuta ambas fuentes.
 5. La altura se interpreta así: `height` positivo = atributo vertical de la fuente; en su ausencia, `num_floors × 3,2 m` = estimación; sin ambos, `3,2 m` = volumen ilustrativo. Ninguno se presenta como medición municipal.
 
 No configurar la URL con enlaces de descarga de GitHub Actions: los artefactos de CI son temporales y no constituyen hosting de tiles.
