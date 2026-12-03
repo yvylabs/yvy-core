@@ -29,6 +29,7 @@ pnpm exec vite preview --config apps/city/vite.config.js apps/city
 - `src/data/`: adaptadores de fuentes externas.
 - `docs/FUENTES.md`: procedencia, licencia, cobertura y limitaciones.
 - `docs/REFERENCIA_BAIRESGRID.md`: matriz funcional y plan de implementación.
+- `docs/DECISIONES_DE_PRODUCTO.md`: decisiones multidisciplinarias, prioridades, contratos de datos y criterios de aceptación.
 
 La aplicación se construye de forma independiente desde este directorio. El build principal de Yvy Core no se modifica.
 
