@@ -29,12 +29,12 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Geometría:** huella exterior del edificio; las partes permiten representar volúmenes diferenciados cuando existen.
 - **Atributos 3D disponibles en el esquema:** `height`, `num_floors`, `min_height`, `min_floor`, `roof_shape`, `roof_height`, `facade_material`, `roof_material`, `has_parts`. Son opcionales; no se debe asumir que cada huella tiene altura ni partes.
 - **Licencia:** ODbL para el tema Buildings. Overture declara que verifica compatibilidad de las fuentes incorporadas.
-- **Actualización:** publicaciones mensuales. La versión debe fijarse por release y conservarse en los metadatos de cada artefacto derivado.
+- **Actualización:** publicaciones mensuales. La extracción automatizada resuelve el último release de Overture y lo registra en un manifiesto por artefacto; cada tileset generado queda asociado a esa versión.
 - **Calidad:** Overture advierte que las huellas derivadas de ML pueden tener menor precisión, especialmente en el Sur Global. La conflación prioriza OSM y excluye ciertas geometrías inválidas, pero no sustituye la validación local.
-- **Plan de integración:** extraer sólo el ámbito de trabajo de Cerrillos desde GeoParquet oficial, conservar `id`, `sources`, release, atributos y procedencia; generar PMTiles/tiles vectoriales propios y servirlos desde infraestructura Yvy. No consultar el dataset mundial desde el navegador ni incluir archivos nacionales masivos en Git.
+- **Pipeline implementado:** `.github/workflows/city-buildings.yml` extrae `building` y `building_part` mediante el cliente oficial Overture para el bbox WGS84 `[-65.54, -24.95, -65.43, -24.86]`; valida geometrías, IDs, atributos verticales y relación de partes con edificio padre; genera PMTiles regionales y publica un artefacto CI. No descarga el planeta completo ni incorpora binarios al repositorio.
 - **Regla 3D:** priorizar `height` y `min_height` cuando estén presentes; después `num_floors` con coeficiente explícito y etiquetado como estimación; usar `building_part` para geometría por partes. Si no hay evidencia vertical, mantener una masa ilustrativa separada.
 - **Fuentes oficiales:** https://docs.overturemaps.org/guides/buildings/ ; https://docs.overturemaps.org/schema/reference/buildings/building/ ; https://docs.overturemaps.org/schema/reference/buildings/building-part/
-- **Estado:** fuente prioritaria identificada, todavía no extraída ni integrada en Yvy City.
+- **Estado:** pipeline de extracción/validación/teselado implementado. El primer artefacto debe completar CI y revisión de cobertura antes de conectar los PMTiles al mapa. El artefacto CI no es todavía un servicio de producción.
 
 ## Infraestructura eléctrica cartografiada — OpenStreetMap
 
