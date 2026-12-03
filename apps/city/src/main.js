@@ -1,5 +1,5 @@
 import './style.css';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import { municipality } from './config/municipality.js';
 import { createCityMap } from './map.js';
 import { loadNearestWeather } from './data/weather.js';
