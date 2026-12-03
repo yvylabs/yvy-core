@@ -15,8 +15,10 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 
 - **Fuente:** teselas vectoriales de OpenFreeMap, esquema de edificios OpenMapTiles y geometrías OSM.
 - **Atributos:** `render_height` y `render_min_height`; OpenMapTiles los describe como alturas aproximadas derivadas de etiquetas de altura y/o cantidad de niveles. No son mediciones topográficas ni certificados catastrales.
-- **Representación:** la aplicación reutiliza la capa de extrusión 3D que ya trae el estilo Liberty cuando está presente. Sólo crea una capa propia como alternativa y excluye objetos marcados `hide_3d`, evitando duplicar edificios.
-- **Límite:** la cobertura y precisión dependen del mapeo OSM y del proceso de vectorización. La ausencia de extrusión no implica ausencia de edificio.
+- **Representación con altura disponible:** se reutiliza la extrusión 3D del estilo Liberty, sin duplicar esa capa.
+- **Cobertura volumétrica complementaria:** para huellas de edificio sin `render_height`, se incorpora una extrusión diferenciada. Si existe `building:levels` o `levels`, se estima 3,2 m por nivel; si no existe ningún dato de niveles, se usa 3,2 m como volumen ilustrativo de una planta. Se limita la altura modelada a 60 m para evitar geometrías aberrantes.
+- **Separación visual y semántica:** los volúmenes estimados tienen color y opacidad distintos de los que traen altura cartográfica. La capa excluye `hide_3d`; el control de volumetría conmuta ambas capas.
+- **Límite:** la altura por niveles y el fallback de 3,2 m son hipótesis de representación, no alturas observadas. La cobertura de huellas depende del mapeo OSM; una ausencia de geometría no demuestra ausencia de edificio.
 - **Referencia de esquema:** https://openmaptiles.org/docs/schema/#building
 - **Estado:** capa disponible según datos y atributos de las teselas; no equivale a un relevamiento municipal de alturas.
 
