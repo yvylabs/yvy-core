@@ -12,7 +12,7 @@ export function toGeoJson(elements) {
       const closed = coordinates.length >= 4
         && coordinates[0][0] === coordinates.at(-1)[0]
         && coordinates[0][1] === coordinates.at(-1)[1];
-      geometry = closed && ['substation', 'plant'].includes(tags.power)
+      geometry = closed && ['substation', 'plant', 'generator'].includes(tags.power)
         ? { type: 'Polygon', coordinates: [coordinates] }
         : { type: 'LineString', coordinates };
     }
@@ -35,7 +35,7 @@ export async function fetchPowerInfrastructure(bounds, signal) {
   const bbox = [south, west, north, east].join(',');
   const query = `[out:json][timeout:20];(
     way["power"~"^(line|minor_line|cable)$"](${bbox});
-    way["power"~"^(substation|plant)$"](${bbox});
+    way["power"~"^(substation|plant|generator)$"](${bbox});
     node["power"~"^(substation|plant|generator|tower|pole)$"](${bbox});
   );out body geom;`;
   const url = new URL(OVERPASS_URL);
