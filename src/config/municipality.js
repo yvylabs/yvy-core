@@ -14,8 +14,9 @@ export const municipality = Object.freeze({
   minZoom: 11,
   maxZoom: 20,
   power: {
-    endpoint: 'https://overpass-api.de/api/interpreter',
+    endpoint: 'https://ovp.dresel.systems/api-sa/interpreter',
     minZoom: 12,
+    enabled: false,
     attribution: '© OpenStreetMap contributors · ODbL',
     sourceLabel: 'OpenStreetMap · infraestructura cartografiada',
     timeoutMs: 25000,
