@@ -1,0 +1,48 @@
+name: Yvy City · CI
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'apps/city/**'
+      - '.github/workflows/city.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'apps/city/**'
+      - '.github/workflows/city.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yvy-city-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  city:
+    name: City · tests + production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/city
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/city/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test data adapters
+        run: npm test
+      - name: Build production bundle
+        run: npm run build
+      - name: Upload production artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yvy-city-${{ github.sha }}
+          path: apps/city/dist
+          retention-days: 7
