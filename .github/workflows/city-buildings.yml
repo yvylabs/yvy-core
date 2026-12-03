@@ -49,8 +49,8 @@ jobs:
           sudo apt-get install --yes tippecanoe
       - name: Build regional PMTiles
         run: |
-          tippecanoe -fo build/overture/cerrillos-buildings.pmtiles -Z12 -z16 -l building build/overture/buildings.geojson
-          tippecanoe -fo build/overture/cerrillos-building-parts.pmtiles -Z14 -z17 -l building_part build/overture/building_parts.geojson
+          tippecanoe -fo build/overture/cerrillos-buildings.pmtiles -Z12 -z16 -l building -n 'Cerrillos buildings' -N 'Overture Maps building footprints' -A '© Overture Maps Foundation; includes OpenStreetMap contributors' build/overture/buildings.geojson
+          tippecanoe -fo build/overture/cerrillos-building-parts.pmtiles -Z14 -z17 -l building_part -n 'Cerrillos building parts' -N 'Overture Maps building parts' -A '© Overture Maps Foundation; includes OpenStreetMap contributors' build/overture/building_parts.geojson
       - uses: actions/upload-artifact@v4
         with:
           name: cerrillos-overture-buildings-${{ github.sha }}
