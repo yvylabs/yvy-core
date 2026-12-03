@@ -27,6 +27,8 @@ jobs:
           python-version: '3.12'
       - name: Install pinned Overture client
         run: python -m pip install --disable-pip-version-check overturemaps==2.1.1
+      - name: Test Overture overlay filtering
+        run: python -m unittest discover -s apps/city/data/overture -p 'test_*.py'
       - name: Resolve Overture release
         run: overturemaps releases latest | tee overture-release.txt
       - name: Extract building footprints
@@ -43,13 +45,23 @@ jobs:
             --parts build/overture/building_parts.geojson \
             --release-file overture-release.txt \
             --output build/overture/manifest.json
+      - name: Prepare non-OSM overlay and update manifest
+        run: |
+          python apps/city/data/overture/prepare_overlay.py \\
+            --input build/overture/buildings.geojson \\
+            --output build/overture/buildings-overlay.geojson \\
+            --manifest build/overture/manifest.json
       - name: Install Tippecanoe
         run: |
           sudo apt-get update
           sudo apt-get install --yes tippecanoe
       - name: Build regional PMTiles
         run: |
-          tippecanoe -fo build/overture/cerrillos-buildings.pmtiles -Z12 -z16 -l building -n 'Cerrillos buildings' -N 'Overture Maps building footprints' -A '© Overture Maps Foundation; includes OpenStreetMap contributors' build/overture/buildings.geojson
+          if python -c "import json,sys; sys.exit(0 if json.load(open('build/overture/buildings-overlay.geojson', encoding='utf-8')).get('features') else 1)"; then
+            tippecanoe -fo build/overture/cerrillos-buildings.pmtiles -Z12 -z16 -l building -n 'Cerrillos non-OSM buildings' -N 'Overture Maps non-OSM building footprints' -A '© Overture Maps Foundation; includes OpenStreetMap contributors' build/overture/buildings-overlay.geojson
+          else
+            echo 'No non-OSM Overture footprints in this release/bbox; omitting overlay PMTiles.'
+          fi
           if python -c "import json,sys; sys.exit(0 if json.load(open('build/overture/building_parts.geojson', encoding='utf-8')).get('features') else 1)"; then
             tippecanoe -fo build/overture/cerrillos-building-parts.pmtiles -Z14 -z17 -l building_part -n 'Cerrillos building parts' -N 'Overture Maps building parts' -A '© Overture Maps Foundation; includes OpenStreetMap contributors' build/overture/building_parts.geojson
           else
