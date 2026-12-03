@@ -12,7 +12,7 @@ Referencia funcional: https://bairesgrid.jpdjere.com/
 |---|---|---|
 | Escena urbana 3D | Calles, manzanas, edificios y relieve visual | Parcial: MapLibre/OpenFreeMap; extrusión con altura aproximada derivada de atributos OSM |
 | Catastro y parcelas | Identificación de parcelas y atributos | Consulta provincial dinámica implementada; validación navegador y permiso comercial pendientes |
-| Densidad y altura construida | Volumetría agregada derivada de satélite | GHSL-BUILT-H candidato: 100 m, época 2018; no representa edificios individuales |
+| Densidad y altura construida | Volumetría agregada derivada de satélite | Prioridad: GHSL-BUILT-S y GHS-BUILT-C a 10 m (2018) para tejido construido/morfología; GHSL-BUILT-H a 100 m sólo como contexto agregado, nunca como altura por edificio |
 | Parques y espacio público | Áreas verdes, senderos, canchas, árboles | Parcial según cobertura OSM |
 | Ferrocarril y transporte | Vías, estaciones y recorridos | Vías OSM si están mapeadas; posición real de servicios no conectada |
 | Energía | Demanda, generación, centrales, subestaciones y líneas | Consulta dinámica OSM de líneas, subestaciones, centrales, generadores, torres y postes implementada; CAMMESA aporta contexto del SADI/regiones, no cortes de distribución por parcela en Cerrillos |
@@ -25,7 +25,7 @@ Referencia funcional: https://bairesgrid.jpdjere.com/
 ## Orden de implementación
 
 1. **Consolidar escena urbana:** validar capas OSM reales disponibles en Cerrillos, cobertura de edificios, manzanas, calles, parques, agua, vías y equipamientos. Mostrar ausencia de datos cuando corresponda.
-2. **Massing satelital:** recortar y reproyectar GHSL-BUILT-H ANBH 2018; inspeccionar NoData, resolución y alineación. Si se visualiza, hacerlo como altura media agregada por celda de 100 m, nunca como altura de cada edificio o parcela.
+2. **Tejido construido satelital:** priorizar GHSL-BUILT-S 10 m y GHS-BUILT-C 10 m (época 2018) para superficie construida y morfología. Reservar GHSL-BUILT-H 100 m para contexto agregado; no convertirlo en altura por edificio o parcela.
 3. **Infraestructura energética:** inventariar subestaciones, centrales y líneas desde fuentes institucionales/OSM con procedencia y atributos. CAMMESA puede aportar series de demanda/generación del sistema o región cuando la granularidad corresponda; no inferir distribución municipal.
 4. **Servicios locales:** solicitar a EDESA/organismo provincial datos de cortes, alimentadores, subestaciones y series históricas, junto con permiso de publicación.
 5. **Cielo y vuelos:** evaluar cobertura ADS-B y proveedor meteorológico con términos comerciales compatibles. Mantener SMN como observación oficial y separar pronóstico/modelo de observación.
