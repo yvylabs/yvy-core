@@ -44,7 +44,7 @@ export default {
     const headers = corsHeaders(request, env);
     const origin = request.headers.get("Origin");
 
-    if (origin && origin !== env.CORS_ORIGIN) {
+    if (origin && (!env.CORS_ORIGIN || origin !== env.CORS_ORIGIN)) {
       return new Response("Origin not allowed", { status: 403, headers });
     }
     if (method === "OPTIONS") {
@@ -56,22 +56,14 @@ export default {
       return new Response("Method not allowed", { status: 405, headers });
     }
 
-    const object = method === "HEAD"
-      ? await env.CITY_TILES.head(OBJECT_KEY)
-      : await env.CITY_TILES.get(OBJECT_KEY, request.headers.has("Range")
-        ? { range: (() => {
-            const parsed = parseByteRange(request.headers.get("Range"), Number.MAX_SAFE_INTEGER);
-            return parsed && !parsed.invalid ? { offset: parsed.offset, length: parsed.length } : undefined;
-          })() }
-        : undefined);
+    const metadata = await env.CITY_TILES.head(OBJECT_KEY);
+    if (!metadata) return new Response("Tile archive not found", { status: 404, headers });
 
-    if (!object) return new Response("Tile archive not found", { status: 404, headers });
-
-    const size = object.size;
+    const size = metadata.size;
     headers.set("Accept-Ranges", "bytes");
     headers.set("Content-Type", CONTENT_TYPE);
     headers.set("Cache-Control", CACHE_CONTROL);
-    headers.set("ETag", object.httpEtag || object.etag || "");
+    if (metadata.httpEtag || metadata.etag) headers.set("ETag", metadata.httpEtag || metadata.etag);
 
     if (method === "HEAD") {
       headers.set("Content-Length", String(size));
@@ -85,7 +77,6 @@ export default {
         headers.set("Content-Range", `bytes */${size}`);
         return new Response(null, { status: 416, headers });
       }
-      // R2 must receive the exact range; re-fetch if the initial lookup was not range-aware.
       const ranged = await env.CITY_TILES.get(OBJECT_KEY, {
         range: { offset: range.offset, length: range.length },
       });
@@ -95,6 +86,8 @@ export default {
       return new Response(ranged.body, { status: 206, headers });
     }
 
+    const object = await env.CITY_TILES.get(OBJECT_KEY);
+    if (!object) return new Response("Tile archive not found", { status: 404, headers });
     headers.set("Content-Length", String(size));
     return new Response(object.body, { status: 200, headers });
   },
