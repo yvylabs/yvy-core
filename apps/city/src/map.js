@@ -175,13 +175,6 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     onBaseStatus?.('connected');
     const style = map.getStyle();
     if (OVERTURE_URL) {
-      const nativeBuildingLayers = (style.layers || []).filter((layer) =>
-        layer.type === 'fill-extrusion' && layer['source-layer'] === 'building' && layer.source
-      );
-      for (const layer of nativeBuildingLayers) {
-        map.setLayoutProperty(layer.id, 'visibility', 'none');
-        if (!OVERLAYS.buildings.ids.includes(layer.id)) OVERLAYS.buildings.ids.push(layer.id);
-      }
       map.addSource('yvy-overture-buildings', {
         type: 'vector',
         url: 'pmtiles://' + OVERTURE_URL,
@@ -225,7 +218,6 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     ];
     for (const spec of specs) {
       const definition = OVERLAYS[spec.key];
-      if (spec.key === 'buildings' && OVERTURE_URL) continue;
       if (spec.key === 'buildings') {
         const existingExtrusion = (style.layers || []).find((layer) =>
           layer.type === 'fill-extrusion' && layer['source-layer'] === definition.sourceLayer && layer.source
@@ -252,11 +244,12 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
       featureLayers.push(definition.id);
     }
 
-    // Fill footprint gaps whether Liberty already provides its own extrusion
-    // layer or the application had to create the primary height-aware layer.
+    // Preserve OSM-sourced extrusions and add a separate Overture overlay whose
+    // pipeline excludes OSM-sourced footprints to reduce intentional duplication.
+    // Fill OSM footprint gaps with explicitly estimated volumes.
     const buildingDefinition = OVERLAYS.buildings;
     const buildingSource = findLayerSource(style, buildingDefinition.sourceLayer);
-    if (buildingSource && !OVERTURE_URL && !map.getLayer(buildingDefinition.ids[1])) {
+    if (buildingSource && !map.getLayer(buildingDefinition.ids[1])) {
       const firstSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
       map.addLayer({
         id: buildingDefinition.ids[1], type: 'fill-extrusion',
