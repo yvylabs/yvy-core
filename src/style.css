@@ -33,3 +33,7 @@
 .source-rule{margin:8px 12px 11px;color:#77868d;font-size:8px;line-height:1.55}
 .source-details:focus-within{border-color:#9bd5c155}
 @media(max-width:760px){.source-details{margin:0 10px 8px}.source-details summary{padding:8px 10px}.source-item{padding:6px 10px}}
+
+:where(button,a,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.switch input:focus-visible+.slider{outline:2px solid var(--accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
