@@ -171,6 +171,18 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     ];
     for (const spec of specs) {
       const definition = OVERLAYS[spec.key];
+      if (spec.key === 'buildings') {
+        const existingExtrusion = (style.layers || []).find((layer) =>
+          layer.type === 'fill-extrusion' && layer['source-layer'] === definition.sourceLayer && layer.source
+        );
+        if (existingExtrusion) {
+          definition.id = existingExtrusion.id;
+          map.setLayoutProperty(existingExtrusion.id, 'visibility', 'visible');
+          available.add(spec.key);
+          featureLayers.push(existingExtrusion.id);
+          continue;
+        }
+      }
       const source = findLayerSource(style, definition.sourceLayer);
       if (!source) continue;
       if (map.getLayer(definition.id)) { available.add(spec.key); featureLayers.push(definition.id); continue; }
