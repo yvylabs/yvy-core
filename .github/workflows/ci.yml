@@ -61,7 +61,10 @@ jobs:
           for f in $(echo "$DIFF" | grep -E '\.pmtiles$' || true); do
             sz=$(stat -c%s "$f" 2>/dev/null || stat -f%z "$f" 2>/dev/null || echo 0)
             if [ "$sz" -gt 52428800 ]; then
-              echo "gate-a: $f supera 50MB → a R2 (cruce el umbral del repo)"; exit 1
+              echo "gate-a: $f supera 50MB (límite duro del repo)"; exit 1
+            fi
+            if echo "$f" | grep -q '^apps/city/public/data/' && [ "$sz" -gt 26214400 ]; then
+              echo "gate-a: $f supera 25MiB (límite de hosting estático gratuito)"; exit 1
             fi
           done
           for f in $(echo "$DIFF" | grep -E '\.parquet$' || true); do
