@@ -2,6 +2,7 @@ import './style.css';
 import maplibregl from 'maplibre-gl';
 import { municipality } from './config/municipality.js';
 import { createCityMap } from './map.js';
+import { loadNearestWeather } from './data/weather.js';
 
 const $ = (selector) => document.querySelector(selector);
 $('#municipality-label').textContent = municipality.name.toUpperCase() + ' · ' + municipality.province.toUpperCase();
@@ -38,6 +39,19 @@ for (const [key, selector] of [['buildings', '#buildings-toggle'], ['parks', '#p
     }
   });
 }
+
+const weatherContainer = $('#weather-content');
+const weatherStatus = $('#weather-status');
+const weatherRefresh = $('#weather-refresh');
+async function refreshWeather() {
+  weatherRefresh.disabled = true;
+  weatherRefresh.classList.add('loading');
+  await loadNearestWeather({ center: municipality.center, container: weatherContainer, status: weatherStatus });
+  weatherRefresh.disabled = false;
+  weatherRefresh.classList.remove('loading');
+}
+weatherRefresh.addEventListener('click', refreshWeather);
+refreshWeather();
 
 $('#about-open').addEventListener('click', () => { $('#about-modal').hidden = false; });
 $('#about-close').addEventListener('click', () => { $('#about-modal').hidden = true; });

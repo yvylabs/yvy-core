@@ -12,18 +12,18 @@ Base liviana para experiencias urbanas 3D multi-municipio de Yvy Labs.
 
 ## Desarrollo
 
-Requiere Node.js 22 y pnpm.
+Requiere Node.js 22.
 
 ```bash
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
 ## Build
 
 ```bash
-pnpm build
-pnpm preview
+npm run build
+npm run preview
 ```
 
 ## Municipios
@@ -38,8 +38,9 @@ Para sumar un municipio:
 
 ## Estado actual
 
-Esqueleto inicial: mapa MapLibre, navegación, vista inclinada y extrusión 3D de edificios cuando la capa esté disponible en el estilo base. Todavía no incluye datos municipales propios, movilidad en tiempo real, sensores ni capas de riesgo. No se simulan esos datos.
+Incluye mapa MapLibre, navegación, vista inclinada, extrusión 3D sólo cuando la cartografía declara una altura y consulta de observaciones meteorológicas de estaciones oficiales del SMN. El módulo meteorológico muestra la estación más cercana y su distancia a la ciudad; no interpola el dato ni lo presenta como medición en Cerrillos. Todavía no incluye datos municipales propios, movilidad en tiempo real ni sensores urbanos. No se simulan esos datos.
 
-## Atribución
+## Fuentes y atribución
 
-El estilo y los tiles base se sirven desde OpenFreeMap. La cartografía derivada de OpenStreetMap debe conservar la atribución correspondiente a OpenStreetMap contributors.
+- Cartografía base: OpenFreeMap / OpenStreetMap contributors. La atribución de OSM se conserva en pantalla.
+- Observaciones meteorológicas: Servicio Meteorológico Nacional (SMN), endpoint público `/map_items/weather`. Los datos abiertos del SMN se publican bajo CC BY 2.5 Argentina; ver `docs/FUENTES.md`.

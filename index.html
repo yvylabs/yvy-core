@@ -33,14 +33,20 @@
             <div class="layer-row"><span class="layer-symbol water"></span><span class="layer-copy"><strong>Agua</strong><small>Hidrografía cartográfica</small></span><label class="switch"><input id="water-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
             <div class="layer-row"><span class="layer-symbol transit"></span><span class="layer-copy"><strong>Ferrocarril</strong><small>Infraestructura mapeada</small></span><label class="switch"><input id="rail-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
           </section>
+          <section class="weather-panel" aria-label="Condiciones meteorológicas observadas">
+            <div class="weather-heading"><div class="section-title">ATMÓSFERA · SMN</div><button id="weather-refresh" class="refresh-button" type="button" aria-label="Actualizar observación meteorológica">↻</button></div>
+            <div id="weather-content" class="weather-content" aria-live="polite"><div class="weather-loading">Consultando estaciones oficiales…</div></div>
+            <div class="weather-source">OBSERVACIÓN DE ESTACIÓN · NO ES UNA MEDICIÓN PUNTUAL EN CERRILLOS</div>
+          </section>
           <section class="data-status">
             <div class="status-heading"><span class="status-dot"></span> ESTADO DE LA EXPERIENCIA</div>
             <div class="status-line"><span>Cartografía base</span><b>DISPONIBLE</b></div>
             <div class="status-line"><span>Datos municipales</span><b class="pending">PENDIENTES</b></div>
-            <div class="status-line"><span>Datos en tiempo real</span><b class="pending">NO CONECTADOS</b></div>
+            <div class="status-line"><span>Clima oficial (SMN)</span><b id="weather-status" class="pending">CONSULTANDO</b></div>
+            <div class="status-line"><span>Otros flujos en vivo</span><b class="pending">NO CONECTADOS</b></div>
           </section>
           <div class="sidebar-note"><span class="note-mark">i</span><p>La volumetría es una representación cartográfica. No equivale a un relevamiento catastral ni acredita alturas o usos oficiales.</p></div>
-          <div class="sidebar-bottom"><span>YVY LABS</span><span>CIUDAD · 0.2</span></div>
+          <div class="sidebar-bottom"><span>YVY LABS</span><span>CIUDAD · 0.3</span></div>
         </aside>
         <section class="map-stage" aria-label="Experiencia urbana 3D de Cerrillos">
           <div id="map"></div>
@@ -54,9 +60,9 @@
         <section class="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
           <button class="modal-close" id="about-close" type="button" aria-label="Cerrar">×</button>
           <div class="eyebrow">YVY CITY · CERRILLOS</div><h2 id="about-title">Una ciudad, varias capas de evidencia.</h2>
-          <p>Yvy City convierte información territorial y urbana en una experiencia explorable. La referencia de diseño es BairesGrid: una maqueta urbana 3D donde se puede recorrer la ciudad y entender de dónde sale cada elemento.</p>
+          <p>Yvy City toma como referencia la experiencia de BairesGrid: una maqueta urbana 3D que combina geografía, infraestructura y señales de actividad. Cada fuente se incorpora por separado y conserva su procedencia.</p>
           <h3>Qué estás viendo ahora</h3>
-          <ul><li><b>Real:</b> geometrías de calles, edificios, espacios verdes, agua y ferrocarril disponibles en la cartografía OpenStreetMap/OpenFreeMap.</li><li><b>Ilustrativo:</b> la volumetría 3D depende de los atributos disponibles en la cartografía; no es un catastro ni un modelo de elevación oficial.</li><li><b>Pendiente:</b> capas municipales verificadas, equipamientos, infraestructura, indicadores y fuentes dinámicas de Cerrillos.</li></ul>
+          <ul><li><b>Real:</b> geometrías de calles, edificios, espacios verdes, agua y ferrocarril disponibles en la cartografía OpenStreetMap/OpenFreeMap.</li><li><b>Real:</b> observaciones meteorológicas oficiales del SMN. Se muestra la estación más cercana y su distancia; no se presenta como medición exacta de Cerrillos.</li><li><b>Ilustrativo:</b> la volumetría 3D depende de los atributos disponibles en la cartografía; no es un catastro ni un modelo de elevación oficial.</li><li><b>Pendiente:</b> capas municipales verificadas, equipamientos, infraestructura, movilidad y otras fuentes dinámicas de Cerrillos.</li></ul>
           <p class="modal-foot">Cada dato municipal incorporado deberá mostrar fuente, fecha de actualización, cobertura y condición de uso.</p>
         </section>
       </div>
