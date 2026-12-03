@@ -40,6 +40,9 @@ jobs:
         run: npm test
       - name: Build production bundle
         run: npm run build
+      - name: Verify static PMTiles in production output
+        run: |
+          node --input-type=module -e "import { statSync, readFileSync } from 'node:fs'; const file = 'dist/data/cerrillos-buildings.pmtiles'; const size = statSync(file).size; if (size <= 0 || size > 25 * 1024 * 1024 || readFileSync(file).subarray(0, 7).toString('ascii') !== 'PMTiles') process.exit(1); console.log('Static PMTiles OK:', size, 'bytes');"
       - name: Upload production artifact
         uses: actions/upload-artifact@v4
         with:
