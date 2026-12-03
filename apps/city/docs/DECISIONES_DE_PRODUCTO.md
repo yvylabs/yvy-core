@@ -47,7 +47,7 @@ Yvy City es un producto web municipal autónomo para equipos de gobierno y plani
 ### P1 — Evidencia urbana
 
 - Catastro provincial como consulta de referencia, sujeto a autorización y prueba funcional.
-- GHSL built-up surface 2018 a 10 m como contexto de superficie construida, una vez descargado, recortado, reproyectado y validado.
+- GHSL built-up surface 2018 a 10 m como contexto de superficie construida; imagen regional estática integrada, con procedencia y límites documentados.
 - GHSL settlement characteristics 2018 a 10 m para contexto funcional RES/NRES o morfológico, sólo con leyenda y metodología documentadas.
 - Catastro y tejido construido no se fusionan: parcela, edificio y celda raster son unidades distintas.
 
