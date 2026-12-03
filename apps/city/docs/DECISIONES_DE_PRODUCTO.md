@@ -1,0 +1,102 @@
+# Decisiones de producto y arquitectura — Yvy City / Cerrillos
+
+## 1. Definición del producto
+
+Yvy City es una experiencia de contexto urbano para equipos municipales. Permite recorrer la ciudad, inspeccionar elementos y relacionar infraestructura con evidencia territorial. No reemplaza Yvy Core: es una aplicación de presentación y exploración que puede consumir sus entidades, métricas y linaje cuando corresponda.
+
+**Promesa funcional:** cada elemento visible debe poder responder qué es, de dónde sale el dato, qué fecha o época representa, qué cobertura tiene y qué no permite concluir.
+
+## 2. Decisiones del equipo multidisciplinario
+
+| Disciplina | Decisión | Motivo |
+|---|---|---|
+| Producto municipal | Priorizar inspección parcelaria, tejido construido, infraestructura y contexto ambiental | Casos de uso concretos; evitar un catálogo de capas sin propósito |
+| Arquitectura | Mantener `apps/city/` separado del Core | No mezclar la experiencia urbana con ontología, catálogo, dossiers ni pipeline |
+| Ingeniería geoespacial | Reutilizar el estilo Liberty y su extrusión 3D cuando exista | Evita capas duplicadas y conserva el comportamiento del proveedor |
+| Datos / teledetección | Priorizar GHSL built-up surface 10 m para morfología; no usar altura GHSL 100 m como altura edilicia | La escala de 100 m no soporta afirmaciones por edificio o parcela |
+| Diseño UX | Una escena principal, controles discretos, panel lateral y fichas contextuales | Mantener jerarquía visual y reducir ruido de capas |
+| Gobierno de datos | Fuente, fecha, escala/resolución, cobertura, licencia y tipo de evidencia por capa | Trazabilidad y límites explícitos |
+| Infraestructura | Overpass público sólo para prototipo; backend con caché compartida para producción | Evitar dependencia de una API comunitaria sin SLA |
+| Seguridad / legal | No distribuir catastro ni datos con licencia incierta sin autorización | Separar acceso técnico de derecho de reutilización comercial |
+
+## 3. Priorización funcional
+
+### P0 — Base confiable
+
+- Escena MapLibre/OpenFreeMap con navegación, orientación y selección contextual.
+- Reutilización de la extrusión 3D del estilo; excluir objetos marcados para no renderizar en 3D.
+- Estados diferenciados: cargando, disponible, vacío, fuera de escala, desactivado y no disponible.
+- Panel de procedencia y limitaciones.
+- Diseño responsive, controles accesibles por teclado y foco visible.
+
+**Criterio de aceptación:** no hay doble extrusión, no se inventan alturas, el mapa no muestra estados de fuente como si fueran telemetría y la UI distingue ausencia de datos de error.
+
+### P1 — Evidencia urbana
+
+- Catastro provincial como consulta de referencia, sujeto a autorización y prueba funcional.
+- GHSL built-up surface 2018 a 10 m como contexto de superficie construida, una vez descargado, recortado, reproyectado y validado.
+- GHSL settlement characteristics 2018 a 10 m para contexto funcional RES/NRES o morfológico, sólo con leyenda y metodología documentadas.
+- Catastro y tejido construido no se fusionan: parcela, edificio y celda raster son unidades distintas.
+
+**Criterio de aceptación:** el raster se presenta como evidencia agregada de 2018, con resolución y NoData explícitos; nunca se asigna directamente a cada parcela como si fuera una medición predial.
+
+### P2 — Infraestructura y servicios
+
+- Inventario OSM de energía, equipamientos, ferrocarril e hidrografía como cartografía colaborativa.
+- Solicitar a EDESA/organismo provincial datos oficiales de alimentadores, subestaciones, cortes y series, con permiso de publicación.
+- Incorporar obras, zonificación, servicios, movilidad y equipamientos municipales mediante convenios o datos abiertos verificables.
+
+**Criterio de aceptación:** un inventario OSM nunca se etiqueta como red operativa; un corte de suministro sólo se muestra con fuente oficial, ámbito, vigencia y hora de actualización.
+
+### P3 — Atmósfera y movilidad en vivo
+
+- SMN permanece como observación de estación, con distancia y hora de reporte.
+- Pronósticos/modelos se separan de observaciones.
+- Vuelos ADS-B sólo tras validar cobertura local, proveedor, términos de uso y atribución.
+- Tránsito sólo con feed local verificable; no se animan vehículos para sugerir flujo real sin telemetría.
+
+**Criterio de aceptación:** toda variable en vivo declara timestamp, latencia, cobertura y proveedor; si no hay señal, se informa como no disponible.
+
+## 4. Decisión de teledetección: qué GHSL usar
+
+1. **Primario:** GHS-BUILT-S R2023A, época 2018, 10 m, `BUFRAC`. Describe superficie construida agregada por celda; sirve para caracterizar tejido urbano, no para delimitar edificios individuales.
+2. **Complementario:** GHS-BUILT-C R2023A, época 2018, 10 m. La capa funcional distingue residencial/no residencial y la capa MSZ clasifica zonas morfológicas. Debe explicarse su taxonomía.
+3. **Contexto:** GHS-BUILT-H R2023A, época 2018, 100 m. La altura media es una estadística de celda; no se debe extruir cada edificio ni asignar a una parcela.
+
+Fuentes oficiales:
+- GHS-BUILT-S: https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php
+- GHS-BUILT-H: https://human-settlement.emergency.copernicus.eu/download.php?ds=builtH
+- Catálogo JRC / documentación técnica: https://human-settlement.emergency.copernicus.eu/documents/GHSL_Data_Package_2023.pdf
+
+**Pipeline requerido antes de activar la capa:** identificar tile que contiene Cerrillos; descargar GeoTIFF oficial; validar CRS, tamaño de pixel, NoData y rango; recortar con polígono de estudio validado; reproyectar a EPSG:3857 o generar COG/tile service; comparar visualmente con edificios OSM; documentar fecha, escala, método y atribución. No incluir el raster en Git si excede los límites del repositorio; usar R2 o servicio raster.
+
+## 5. Contratos de datos por capa
+
+Cada adaptador debe publicar un descriptor equivalente a:
+
+- `id`, `title`, `provider`, `sourceUrl`
+- `dataType`: observed | modeled | derived | volunteered | illustrative
+- `observedAt` o `epoch`
+- `spatialResolution` o `scale`
+- `coverage`
+- `license` y `attribution`
+- `refreshPolicy`, `cacheTtl`, `availability`
+- `limitations`
+
+No se deben fusionar unidades espaciales distintas sin una metodología de agregación reproducible.
+
+## 6. Bloqueos para producción
+
+1. Autorización escrita para uso comercial del servicio catastral provincial o reemplazo por una fuente con licencia compatible.
+2. Backend Yvy para consultas externas: caché compartida, rate limit, timeouts, observabilidad y proveedor con condiciones de servicio adecuadas.
+3. Validación visual y funcional en navegador de cobertura, CORS, selección y rendimiento.
+4. Delimitación oficial de la localidad/ejido municipal para separar Cerrillos ciudad de departamento y áreas rurales.
+5. Convenios o datasets municipales para datos operativos.
+
+## 7. No objetivos
+
+- No reconstruir ni copiar código, assets o datos privados de BairesGrid.
+- No convertir el producto en un visor GIS genérico.
+- No inventar alturas, densidades, cortes, vuelos, tránsito o sensores.
+- No usar datos departamentales como si fueran de la ciudad.
+- No fusionar esta experiencia con el núcleo de Yvy Core ni sustituir sus contratos de datos.
