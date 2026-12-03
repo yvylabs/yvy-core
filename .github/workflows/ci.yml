@@ -43,28 +43,28 @@ jobs:
       - name: gate-a anti-raw
         run: |
           DIFF=$(git diff --name-only origin/${{ github.base_ref || 'master' }}...HEAD 2>/dev/null || true)
-          if echo "$DIFF" | grep -E '\\.fgb$'; then
+          if echo "$DIFF" | grep -E '\.fgb$'; then
             echo "gate-a: .fgb prohibido en el repo"; exit 1
           fi
-          if echo "$DIFF" | grep -E '\\.parquet$' | grep -v '^data/registry/'; then
+          if echo "$DIFF" | grep -E '\.parquet$' | grep -v '^data/registry/'; then
             echo "gate-a: .parquet solo en data/registry/"; exit 1
           fi
-          if echo "$DIFF" | grep -E '\\.pmtiles$' | grep -v '^public/data/'; then
+          if echo "$DIFF" | grep -E '\.pmtiles$' | grep -v '^public/data/'; then
             echo "gate-a: .pmtiles solo en public/data/"; exit 1
           fi
           for f in public/data/manifest.json public/data/manifest.jsonld; do
             if echo "$DIFF" | grep -qx "$f"; then
-              node -e "JSON.parse(require('node:fs').readFileSync('$f','utf8'))" \\
+              node -e "JSON.parse(require('node:fs').readFileSync('$f','utf8'))" \
                 || { echo "gate-a: $f corrupto (no parsea)"; exit 1; }
             fi
           done
-          for f in $(echo "$DIFF" | grep -E '\\.pmtiles$' || true); do
+          for f in $(echo "$DIFF" | grep -E '\.pmtiles$' || true); do
             sz=$(stat -c%s "$f" 2>/dev/null || stat -f%z "$f" 2>/dev/null || echo 0)
             if [ "$sz" -gt 52428800 ]; then
               echo "gate-a: $f supera 50MB → a R2 (cruce el umbral del repo)"; exit 1
             fi
           done
-          for f in $(echo "$DIFF" | grep -E '\\.parquet$' || true); do
+          for f in $(echo "$DIFF" | grep -E '\.parquet$' || true); do
             sz=$(stat -c%s "$f" 2>/dev/null || stat -f%z "$f" 2>/dev/null || echo 0)
             if [ "$sz" -gt 104857600 ]; then
               echo "gate-a: $f supera 100MB (límite duro de GitHub)"; exit 1
@@ -75,7 +75,7 @@ jobs:
       - name: gate-b atribucion
         run: |
           grep -q "OpenFreeMap © OpenMapTiles © OpenStreetMap" src/js/main.js || { echo "gate-b: atribución obligatoria ausente"; exit 1; }
-          if grep -q "arcgisonline\\|Esri, Maxar" src/js/main.js; then echo "gate-b: resto satelital prohibido"; exit 1; fi
+          if grep -q "arcgisonline\|Esri, Maxar" src/js/main.js; then echo "gate-b: resto satelital prohibido"; exit 1; fi
           echo "gate-b ok"
 
       - name: gate-c headers
@@ -83,7 +83,7 @@ jobs:
           grep -q "Content-Security-Policy" public/_headers || { echo "gate-c: falta CSP"; exit 1; }
           grep -q "Strict-Transport-Security" public/_headers || { echo "gate-c: falta HSTS"; exit 1; }
           grep -q "Permissions-Policy" public/_headers || { echo "gate-c: falta Permissions-Policy"; exit 1; }
-          if grep -q "Access-Control-Allow-Origin: \\*" public/_headers; then echo "gate-c: CORS * prohibido (solo yvylabs.com)"; exit 1; fi
+          if grep -q "Access-Control-Allow-Origin: \*" public/_headers; then echo "gate-c: CORS * prohibido (solo yvylabs.com)"; exit 1; fi
           echo "gate-c ok"
 
       - name: gate-d functions
