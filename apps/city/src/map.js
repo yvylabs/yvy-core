@@ -6,7 +6,7 @@ const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const OVERLAYS = {
   parcels: { id: 'yvy-cadastral-parcels' },
   power: { ids: ['yvy-power-areas', 'yvy-power-lines', 'yvy-power-points'] },
-  buildings: { ids: ['yvy-buildings-3d', 'yvy-buildings-3d-estimated'], sourceLayer: 'building', type: 'fill-extrusion' },
+  buildings: { id: 'yvy-buildings-3d', ids: ['yvy-buildings-3d', 'yvy-buildings-3d-estimated'], sourceLayer: 'building', type: 'fill-extrusion' },
   parks: { id: 'yvy-parks', sourceLayer: 'park', type: 'fill' },
   water: { id: 'yvy-water', sourceLayer: 'water', type: 'fill' },
   rail: { id: 'yvy-rail', sourceLayer: 'transportation', type: 'line' },
