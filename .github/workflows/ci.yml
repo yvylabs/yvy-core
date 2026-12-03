@@ -49,8 +49,8 @@ jobs:
           if echo "$DIFF" | grep -E '\.parquet$' | grep -v '^data/registry/'; then
             echo "gate-a: .parquet solo en data/registry/"; exit 1
           fi
-          if echo "$DIFF" | grep -E '\.pmtiles$' | grep -v '^public/data/'; then
-            echo "gate-a: .pmtiles solo en public/data/"; exit 1
+          if echo "$DIFF" | grep -E '\.pmtiles$' | grep -vE '^(public/data/|apps/city/public/data/)'; then
+            echo "gate-a: .pmtiles solo en public/data/ o apps/city/public/data/"; exit 1
           fi
           for f in public/data/manifest.json public/data/manifest.jsonld; do
             if echo "$DIFF" | grep -qx "$f"; then
