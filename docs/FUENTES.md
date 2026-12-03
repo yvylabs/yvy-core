@@ -70,3 +70,14 @@ No se conectan todavía datos de energía, cortes eléctricos, tránsito, vuelos
 - **Límite jurídico:** los metadatos técnicos del servicio no especifican una licencia abierta ni una autorización expresa de redistribución comercial. La capa se mantiene como consulta de referencia y no se empaqueta ni redistribuye. Antes de ofrecerla como componente comercial estable, corresponde obtener confirmación escrita del organismo.
 - **Límite geográfico:** el servicio devuelve parcelas urbanas que intersectan la extensión visible; todavía no se dispone de un polígono oficial validado para recortar estrictamente el ejido urbano de Cerrillos. No debe interpretarse como cobertura catastral completa del municipio.
 - **Estado:** conexión implementada; validación de disponibilidad, CORS y comportamiento real en navegador pendiente.
+
+## Cartografía censal de localidades — INDEC (candidata)
+
+- **Capa:** Localidades censales, INDEC / GeoNode.
+- **Geometría:** delimitación estadística basada en continuidad física de edificaciones y red de circulación.
+- **Atributos:** localidad (`nam`), departamento (`dpto`), jurisdicción (`jur`) y códigos geográficos.
+- **Uso potencial:** contraste de la extensión urbana de la localidad censal Cerrillos; no equivale automáticamente al ejido municipal ni a la jurisdicción catastral.
+- **Fuente y atribución:** Instituto Nacional de Estadística y Censos (2022), Cartografía y códigos geográficos del Sistema Estadístico Nacional; se debe incluir la fuente original.
+- **Límite:** la ficha de metadatos indica licencia no especificada y advierte que la cartografía censal fue elaborada con fines estadísticos. No se incorpora al producto ni se redistribuye hasta aclarar condiciones de uso.
+- **Estado:** candidata para contraste territorial, no integrada.
+- **Referencia:** https://geonode.indec.gob.ar/layers/geonode_data:geonode:localidades_censales
