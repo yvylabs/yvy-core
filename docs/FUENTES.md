@@ -26,3 +26,34 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 ## Fuentes pendientes de validación
 
 No se conectan todavía datos de energía, cortes eléctricos, tránsito, vuelos, transporte público, sensores, catastro, obras ni normativa municipal de Cerrillos. La conexión de cada fuente requiere confirmar cobertura geográfica, frecuencia, licencia, estabilidad técnica y posibilidad de uso comercial.
+
+## Fuentes candidatas para la siguiente iteración
+
+### Altura y superficie construida — GHSL / JRC
+
+- **Producto:** GHS-BUILT-H R2023A.
+- **Época:** 2018.
+- **Resolución disponible consultada:** 100 m.
+- **Variable:** altura media del entorno construido por celda.
+- **Uso posible:** caracterización de tejido urbano y estimación agregada por manzana o zona, con metodología explícita.
+- **Límite:** no es altura individual de cada edificio y no debe convertirse directamente en extrusiones por parcela. Su resolución es demasiado gruesa para atribuir una altura precisa a cada construcción.
+- **Licencia/uso:** reutilización autorizada con reconocimiento de la fuente, conforme a las condiciones de reutilización de la Comisión Europea.
+- **Referencia:** https://human-settlement.emergency.copernicus.eu/download.php?ds=builtH
+- **Cita del producto:** Pesaresi, M.; Politis, P. (2023), GHS-BUILT-H R2023A, European Commission, Joint Research Centre. DOI: 10.2905/85005901-3A49-48DD-9D19-6261354F56FE.
+- **Estado:** no integrado todavía. Requiere descargar el recorte que cubre Cerrillos, inspeccionar NoData/valores y documentar el método de agregación antes de visualizarlo.
+
+### Catastro provincial — Dirección General de Inmuebles de Salta
+
+- **Servicio:** Mapa Catastral de Salta (ArcGIS MapServer).
+- **Capa identificada:** `Parcelas Urbanas`, layer ID 2.
+- **Campos visibles en metadatos:** departamento, catastro, localidad, sección, manzana, parcela, finca y número de puerta, entre otros.
+- **Capacidades declaradas:** consulta y formatos JSON, GeoJSON y PBF.
+- **Servicio:** https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer
+- **Metadatos de la capa urbana:** https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer/2?f=pjson
+- **Estado:** candidato prioritario para incorporar límites parcelarios oficiales, pero todavía no se verificó una extracción acotada a Cerrillos ni se identificó una licencia explícita de reutilización comercial. No se publica ni redistribuye hasta resolver ambas condiciones.
+
+### Geoportal provincial IDESA
+
+- **Servicio:** GeoServer provincial con servicios WMS/WFS y catálogo de capas.
+- **URL:** https://geoportal.salta.gob.ar/geoserver/
+- **Estado:** fuente institucional candidata. Las capas específicas para Cerrillos, sus metadatos y condiciones de reutilización deben validarse antes de integrarlas.
