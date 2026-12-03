@@ -125,8 +125,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: apps/city/package-lock.json
       - name: generate isolated lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: install isolated dependencies
