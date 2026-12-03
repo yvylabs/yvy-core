@@ -34,6 +34,16 @@ Yvy City es un producto web municipal autónomo para equipos de gobierno y plani
 
 **Criterio de aceptación:** no hay doble extrusión, las alturas medidas/etiquetadas se distinguen de las alturas modeladas, el fallback volumétrico se declara como ilustrativo, el mapa no muestra estados de fuente como si fueran telemetría y la UI distingue ausencia de datos de error.
 
+### P0.5 — Huellas y volumetría edilicia de alta cobertura
+
+- Incorporar Overture Maps Buildings como fuente prioritaria de huellas, manteniendo OSM como contribución prioritaria dentro de su conflación.
+- Extraer el ámbito de Cerrillos desde los GeoParquet oficiales y producir PMTiles vectoriales propios; no servir el dataset global directamente al navegador.
+- Usar `building_part` cuando exista para representar cambios de altura/volumen dentro de un mismo edificio.
+- Resolver altura por jerarquía de evidencia: `height` + `min_height`; `num_floors` como estimación documentada; masa ilustrativa separada cuando falten atributos.
+- Conservar fuente, release, ID, fecha y licencia por feature o por lote; revisar topología y falsos positivos en el tejido local antes de publicar.
+
+**Criterio de aceptación:** cobertura edilicia ampliada sin duplicados, selección por edificio, procedencia trazable y separación visual entre altura informada y volumen inferido. La calidad de fuentes ML se valida localmente; no se presume precisión uniforme en el Sur Global.
+
 ### P1 — Evidencia urbana
 
 - Catastro provincial como consulta de referencia, sujeto a autorización y prueba funcional.
