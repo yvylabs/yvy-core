@@ -39,7 +39,7 @@ El archivo `package-lock.json` fija el árbol completo de dependencias de esta a
 ## Estado de datos
 
 - Base cartográfica OpenFreeMap/OpenStreetMap, con vista inicial centrada en la cabecera urbana de San José de los Cerrillos (WGS84).
-- Volumetría 3D cartográfica y estimada diferenciadas. La extracción regional Overture Buildings produjo 18.047 huellas en el bbox de trabajo y un PMTiles v3; el recorte no contiene alturas utilizables ni `building_part`. El cliente PMTiles está integrado, pero se activa únicamente si `VITE_OVERTURE_BUILDINGS_URL` apunta a un archivo `.pmtiles` público por HTTPS. El artefacto CI no se usa como endpoint de producción.
+- Volumetría 3D cartográfica y estimada diferenciadas. Overture produjo 18.047 huellas; el overlay complementario conserva 17.596 de fuentes no OSM y excluye 451 registros OSM para mantener la capa base sin duplicación deliberada. PMTiles v3 generado (2.112.447 bytes). El recorte no contiene alturas utilizables ni `building_part`. El cliente PMTiles está integrado, pero se activa únicamente si `VITE_OVERTURE_BUILDINGS_URL` apunta a un archivo `.pmtiles` público por HTTPS. El artefacto CI no se usa como endpoint de producción.
 - Parcelas urbanas: consulta dinámica al servicio provincial de Salta; condiciones de reutilización comercial pendientes.
 - Infraestructura eléctrica OSM: consulta manual y optativa vía Overpass; sólo prototipo, no servicio de producción.
 - Meteorología: observación de la estación SMN más cercana, con distancia explícita.
