@@ -58,3 +58,27 @@ No convertir datos regionales en indicadores municipales, no inferir cero ante f
 5. La altura se interpreta así: `height` positivo = atributo vertical de la fuente; en su ausencia, `num_floors × 3,2 m` = estimación; sin ambos, `3,2 m` = volumen ilustrativo. Ninguno se presenta como medición municipal.
 
 No configurar la URL con enlaces de descarga de GitHub Actions: los artefactos de CI son temporales y no constituyen hosting de tiles.
+
+## Publicación del PMTiles en Cloudflare R2
+
+El Worker aislado de `tiles-worker/` entrega el archivo desde el bucket R2 existente `yvy-data`. No publica el bucket directamente: fija la clave servida, admite `GET`, `HEAD` y rangos de bytes (incluidos sufijos), responde `206`/`416` correctamente y limita CORS a un origen explícito.
+
+Desde `apps/city/tiles-worker`:
+
+```bash
+npx wrangler login
+npx wrangler r2 object put yvy-data/city/cerrillos-buildings.pmtiles \
+  --file ./cerrillos-buildings.pmtiles \
+  --content-type application/vnd.pmtiles
+npx wrangler deploy --var CORS_ORIGIN:https://<dominio-publico-de-yvy-city>
+```
+
+El archivo debe descargarse del artefacto validado del workflow `Yvy City Buildings` antes de ejecutar la carga. No subir el ZIP del artefacto ni usar la URL temporal de Actions. El dominio del Worker se obtiene de Cloudflare tras el deploy; usar esa URL en `VITE_OVERTURE_BUILDINGS_URL` y reconstruir Yvy City.
+
+Antes de habilitar el overlay en producción, comprobar desde el dominio final:
+- `HEAD` devuelve `200`, tamaño y `Accept-Ranges: bytes`.
+- `GET` con `Range: bytes=0-63` devuelve `206`, `Content-Range` y 64 bytes.
+- `OPTIONS` devuelve `204` con `Access-Control-Allow-Origin` igual al origen autorizado.
+- Un origen distinto recibe `403`.
+
+No se incluyó credencial, dominio supuesto ni despliegue automático. La cuenta Cloudflare debe autorizarse localmente con Wrangler; el binding apunta al bucket ya declarado para Yvy.
