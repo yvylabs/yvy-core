@@ -29,7 +29,7 @@ class PrepareOverlayTests(unittest.TestCase):
         self.assertEqual(overlay["features"], [])
         self.assertEqual(stats["excluded_openstreetmap_sourced"], 1)
 
-    def test_keeps_features_without_source_metadata_but_reports_them(self):
+    def test_excludes_features_without_source_metadata_and_reports_them(self):
         document = {
             "type": "FeatureCollection",
             "features": [
