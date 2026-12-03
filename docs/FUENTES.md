@@ -11,6 +11,15 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Atribución visible:** © OpenStreetMap contributors · OpenFreeMap.
 - **Límite:** la existencia de un objeto en OSM no acredita que sea un registro oficial municipal.
 
+## Infraestructura eléctrica cartografiada — OpenStreetMap
+
+- **Consulta:** Overpass API, endpoint `https://overpass-api.de/api/interpreter`.
+- **Elementos:** líneas eléctricas, cables, subestaciones, centrales, generadores, torres y postes que estén mapeados en OpenStreetMap.
+- **Uso:** consulta dinámica por extensión visible del mapa a partir de zoom 12; no se almacena ni se interpreta como inventario oficial.
+- **Atribución/licencia:** © OpenStreetMap contributors; datos bajo ODbL.
+- **Límite:** la cobertura depende de la edición colaborativa de OSM. Un elemento ausente no significa que la infraestructura no exista. Los atributos no prueban estado operativo, tensión, titularidad ni capacidad si no están expresamente informados.
+- **Estado:** conexión implementada; disponibilidad, cobertura y rendimiento en Cerrillos requieren validación en navegador.
+
 ## Observaciones meteorológicas
 
 - **Organismo:** Servicio Meteorológico Nacional (SMN), Argentina.
