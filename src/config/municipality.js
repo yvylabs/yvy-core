@@ -20,5 +20,11 @@ export const municipality = Object.freeze({
     fields: 'OBJECTID,CATASTRO,LOCALID,SECCION,NRO_MANZANA,LET_MANZANA,NRO_PARCELA,LET_PARCELA,TIPO,FINCA,FECHAMOD,NROPUERTA',
     attribution: 'Dirección General de Inmuebles · Gobierno de Salta',
     sourceLabel: 'Catastro provincial · Dirección General de Inmuebles',
+    detailFields: {
+      CATASTRO: 'Catastro', LOCALID: 'Localidad', SECCION: 'Sección',
+      NRO_MANZANA: 'Manzana', LET_MANZANA: 'Letra de manzana',
+      NRO_PARCELA: 'Parcela', LET_PARCELA: 'Letra de parcela',
+      FINCA: 'Finca', NROPUERTA: 'Número de puerta', FECHAMOD: 'Modificación',
+    },
   },
 });
