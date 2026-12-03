@@ -72,3 +72,13 @@ test('reuses cached Overpass responses for the same extent and endpoint', async 
     globalThis.fetch = originalFetch;
   }
 });
+
+import { municipality } from '../src/config/municipality.js';
+
+test('municipal map opens on the urban center of San José de los Cerrillos', () => {
+  const [longitude, latitude] = municipality.center;
+  assert.ok(longitude > -65.6 && longitude < -65.3, 'longitude is within the Cerrillos urban area');
+  assert.ok(latitude > -25.0 && latitude < -24.8, 'latitude is within the Cerrillos urban area');
+  assert.ok(Math.abs(longitude - (-65.48803)) < 0.001);
+  assert.ok(Math.abs(latitude - (-24.90372)) < 0.001);
+});
