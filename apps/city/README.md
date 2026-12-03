@@ -37,8 +37,8 @@ El archivo `package-lock.json` fija el árbol completo de dependencias de esta a
 
 ## Estado de datos
 
-- Base cartográfica OpenFreeMap/OpenStreetMap.
-- Volumetría aproximada derivada de atributos OSM; no equivale a alturas oficiales.
+- Base cartográfica OpenFreeMap/OpenStreetMap, con vista inicial centrada en la cabecera urbana de San José de los Cerrillos (WGS84).
+- Volumetría 3D cartográfica y estimada diferenciadas. La cobertura Overture Buildings está priorizada para la siguiente etapa, todavía no integrada.
 - Parcelas urbanas: consulta dinámica al servicio provincial de Salta; condiciones de reutilización comercial pendientes.
 - Infraestructura eléctrica OSM: consulta manual y optativa vía Overpass; sólo prototipo, no servicio de producción.
 - Meteorología: observación de la estación SMN más cercana, con distancia explícita.
