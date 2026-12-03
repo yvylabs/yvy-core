@@ -13,6 +13,7 @@ if (OVERTURE_URL) {
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const OVERLAYS = {
   parcels: { id: 'yvy-cadastral-parcels' },
+  ghsl: { id: 'yvy-ghsl-built-2018' },
   power: { ids: ['yvy-power-areas', 'yvy-power-lines', 'yvy-power-points'] },
   buildings: { id: 'yvy-buildings-3d', ids: ['yvy-buildings-3d', 'yvy-buildings-3d-estimated', 'yvy-overture-buildings'], sourceLayer: 'building', type: 'fill-extrusion' },
   parks: { id: 'yvy-parks', sourceLayer: 'park', type: 'fill' },
@@ -76,7 +77,7 @@ function cadastralDetails(properties, fieldLabels = {}) {
     .map(([key, label]) => [label, properties[key]]);
 }
 
-export function createCityMap(container, config, onFeature, onCadastreStatus, onPowerStatus, onBaseStatus, onOvertureStatus) {
+export function createCityMap(container, config, onFeature, onCadastreStatus, onPowerStatus, onBaseStatus, onOvertureStatus, onGhslStatus) {
   const map = new maplibregl.Map({
     container, style: STYLE_URL, center: config.center, zoom: config.zoom,
     pitch: config.pitch, bearing: config.bearing, minZoom: config.minZoom,
@@ -166,14 +167,37 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
   map.on('error', (event) => {
     if (!styleReady) onBaseStatus?.('error');
     if (event.sourceId === 'yvy-overture-buildings') onOvertureStatus?.('error');
+    if (event.sourceId === 'yvy-ghsl-built-2018') onGhslStatus?.('error');
   });
   map.on('sourcedata', (event) => {
     if (event.sourceId === 'yvy-overture-buildings' && event.isSourceLoaded) onOvertureStatus?.('connected');
+    if (event.sourceId === 'yvy-ghsl-built-2018' && event.isSourceLoaded) onGhslStatus?.('connected');
   });
   map.once('style.load', () => {
     styleReady = true;
     onBaseStatus?.('connected');
     const style = map.getStyle();
+    map.addSource('yvy-ghsl-built-2018', {
+      type: 'image',
+      url: '/data/cerrillos-ghsl-built-2018.png',
+      coordinates: [
+        [-65.54, -24.86],
+        [-65.43, -24.86],
+        [-65.43, -24.95],
+        [-65.54, -24.95],
+      ],
+      attribution: 'GHSL · European Commission, Joint Research Centre (JRC) · CC BY 4.0',
+    });
+    const ghslSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
+    map.addLayer({
+      id: OVERLAYS.ghsl.id,
+      type: 'raster',
+      source: 'yvy-ghsl-built-2018',
+      paint: { 'raster-opacity': 0.68, 'raster-fade-duration': 0 },
+      layout: { visibility: 'none' },
+    }, ghslSymbol?.id);
+    available.add('ghsl');
+    onGhslStatus?.('configured');
     if (OVERTURE_URL) {
       map.addSource('yvy-overture-buildings', {
         type: 'vector',
