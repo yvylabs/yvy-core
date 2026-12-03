@@ -7,7 +7,8 @@ export const municipality = Object.freeze({
   name: 'Cerrillos',
   province: 'Salta',
   country: 'Argentina',
-  center: [-65.486, -25.422],
+  // Cabecera urbana de San José de los Cerrillos; lon/lat (WGS84).
+  center: [-65.48803, -24.90372],
   zoom: 14.2,
   pitch: 58,
   bearing: -18,
