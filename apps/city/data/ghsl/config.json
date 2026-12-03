@@ -1,0 +1,18 @@
+{
+  "product": "GHS-BUILT-S R2023A",
+  "release": "R2023A",
+  "epoch": 2018,
+  "resolution_m": 10,
+  "variable": "BUFRAC",
+  "nodata": 255,
+  "source_crs": "ESRI:54009",
+  "bbox_wgs84": [
+    -65.54,
+    -24.95,
+    -65.43,
+    -24.86
+  ],
+  "source_tile": "GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10_V1_0_R13_C12.zip",
+  "source_directory": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10/V1-0/tiles/",
+  "output_image": "/data/cerrillos-ghsl-built-2018.png"
+}
