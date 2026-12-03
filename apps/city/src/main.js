@@ -72,7 +72,10 @@ $('#view-reset').addEventListener('click', () => map.flyTo({ center: municipalit
 
 for (const [key, selector] of [['parcels', '#parcels-toggle'], ['ghsl', '#ghsl-toggle'], ['buildings', '#buildings-toggle'], ['parks', '#parks-toggle'], ['water', '#water-toggle'], ['rail', '#rail-toggle'], ['power', '#power-toggle']]) {
   const input = $(selector);
-  input.addEventListener('change', () => map.setOverlayVisible(key, input.checked));
+  input.addEventListener('change', () => {
+    map.setOverlayVisible(key, input.checked);
+    if (key === 'ghsl') $('#ghsl-legend').hidden = !input.checked;
+  });
   map.once('load', () => {
     if (!map.hasOverlay(key)) {
       input.checked = false;
