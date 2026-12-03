@@ -28,7 +28,7 @@ function corsHeaders(request, env) {
   const origin = request.headers.get("Origin");
   const headers = new Headers({
     "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-    "Access-Control-Allow-Headers": "Range, If-Range, If-None-Match",
+    "Access-Control-Allow-Headers": "Range",
     "Access-Control-Expose-Headers": "Accept-Ranges, Content-Length, Content-Range, ETag",
     "Vary": "Origin",
   });
