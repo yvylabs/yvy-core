@@ -1,0 +1,20 @@
+{
+  "name": "yvy-city",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "maplibre-gl": "^5.24.1"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}
