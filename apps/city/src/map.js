@@ -76,7 +76,7 @@ function cadastralDetails(properties, fieldLabels = {}) {
     .map(([key, label]) => [label, properties[key]]);
 }
 
-export function createCityMap(container, config, onFeature, onCadastreStatus, onPowerStatus, onBaseStatus) {
+export function createCityMap(container, config, onFeature, onCadastreStatus, onPowerStatus, onBaseStatus, onOvertureStatus) {
   const map = new maplibregl.Map({
     container, style: STYLE_URL, center: config.center, zoom: config.zoom,
     pitch: config.pitch, bearing: config.bearing, minZoom: config.minZoom,
