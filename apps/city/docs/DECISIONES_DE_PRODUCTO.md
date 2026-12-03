@@ -17,6 +17,7 @@ Yvy City es un producto web municipal autónomo para equipos de gobierno y plani
 | Diseño UX | Una escena principal, controles discretos, panel lateral y fichas contextuales | Mantener jerarquía visual y reducir ruido de capas |
 | Gobierno de datos | Fuente, fecha, escala/resolución, cobertura, licencia y tipo de evidencia por capa | Trazabilidad y límites explícitos |
 | Infraestructura | Overpass público sólo para prototipo; backend con caché compartida para producción | Evitar dependencia de una API comunitaria sin SLA |
+| Geomática / ordenamiento | Mantener separados límite municipal, ejido urbano, localidad censal y departamento | Son unidades territoriales distintas, con efectos legales y estadísticos diferentes |
 | Seguridad / legal | No distribuir catastro ni datos con licencia incierta sin autorización | Separar acceso técnico de derecho de reutilización comercial |
 
 ## 3. Priorización funcional
@@ -90,10 +91,21 @@ No se deben fusionar unidades espaciales distintas sin una metodología de agreg
 1. Autorización escrita para uso comercial del servicio catastral provincial o reemplazo por una fuente con licencia compatible.
 2. Backend Yvy para consultas externas: caché compartida, rate limit, timeouts, observabilidad y proveedor con condiciones de servicio adecuadas.
 3. Validación visual y funcional en navegador de cobertura, CORS, selección y rendimiento.
-4. Delimitación oficial de la localidad/ejido municipal para separar Cerrillos ciudad de departamento y áreas rurales.
+4. Validación geométrica y jurídica de la capa provincial de límites municipales y obtención del polígono normativo del ejido urbano (Ordenanza 379/2016); la identificación del servicio municipal no equivale a validación ni a licencia de uso.
 5. Convenios o datasets municipales para datos operativos.
 
-## 7. No objetivos
+## 7. Modelo territorial de Cerrillos
+
+Se deben conservar cuatro unidades diferenciadas y versionadas:
+
+1. **Departamento Cerrillos:** unidad político-administrativa provincial; no representa el alcance de la ciudad.
+2. **Municipio de Cerrillos:** jurisdicción de gobierno local; la IDE provincial publica una capa poligonal de límites municipales con atributos `NOMBRE`, `LEY` y `DEPARTAMENTO`. La geometría y sus condiciones de reutilización aún deben validarse.
+3. **Ejido urbano:** ámbito definido por la normativa local y el planeamiento urbano; la Ordenanza 379/2016 describe límites y categorías de suelo. No se debe inferir del polígono municipal ni del catastro visible.
+4. **Localidad censal Cerrillos:** unidad estadística del INDEC basada en continuidad física; su licencia publicada no está especificada y su finalidad es estadística.
+
+La vista inicial puede centrarse en el tejido urbano, pero el encuadre y las consultas deben poder distinguir estos ámbitos. Ninguna capa de contexto se recorta o etiqueta como municipal sin declarar qué geometría se usó.
+
+## 8. No objetivos
 
 - No reconstruir ni copiar código, assets o datos privados de BairesGrid.
 - No convertir el producto en un visor GIS genérico.
