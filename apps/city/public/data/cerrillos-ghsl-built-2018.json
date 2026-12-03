@@ -1,0 +1,36 @@
+{
+  "dataset": "GHS-BUILT-S R2023A",
+  "release": "R2023A",
+  "epoch": 2018,
+  "resolution_m": 10,
+  "variable": "BUFRAC",
+  "value_range": [
+    0,
+    100
+  ],
+  "nodata": 255,
+  "source_crs": "ESRI:54009",
+  "display_crs": "EPSG:4326 image overlay",
+  "source_tile": "GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10_V1_0_R13_C12.zip",
+  "source_url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10/V1-0/tiles/GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10_V1_0_R13_C12.zip",
+  "license": "CC BY 4.0",
+  "attribution": "European Commission, Joint Research Centre (JRC) · GHSL",
+  "citation": "Pesaresi, M.; Politis, P. (2023), GHS-BUILT-S R2023A, JRC. DOI: 10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA",
+  "study_bbox_wgs84": [
+    -65.54,
+    -24.95,
+    -65.43,
+    -24.86
+  ],
+  "study_bbox_note": "Technical rendering extent only; not an official municipal or ejido boundary.",
+  "valid_pixels": 1100000,
+  "observed_value_min": 0,
+  "observed_value_max": 100,
+  "output_dimensions": [
+    1100,
+    1000
+  ],
+  "output_bytes": 341716,
+  "output_sha256": "fff2e8fe0cad2bc3deffa7ef567a30556e738d8dc5aaaa9c0611fe69e6310346",
+  "processing": "JRC tile clipped to technical study bbox, bilinear reprojection to EPSG:4326, transparent color relief"
+}
