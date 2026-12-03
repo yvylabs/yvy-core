@@ -66,11 +66,11 @@ El Worker aislado de `tiles-worker/` entrega el archivo desde el bucket R2 exist
 Desde `apps/city/tiles-worker`:
 
 ```bash
-npx wrangler login
-npx wrangler r2 object put yvy-data/city/cerrillos-buildings.pmtiles \
+npx wrangler@4 login
+npx wrangler@4 r2 object put yvy-data/city/cerrillos-buildings.pmtiles \
   --file ./cerrillos-buildings.pmtiles \
   --content-type application/vnd.pmtiles
-npx wrangler deploy --var CORS_ORIGIN:https://<dominio-publico-de-yvy-city>
+npx wrangler@4 deploy --var CORS_ORIGIN:https://<dominio-publico-de-yvy-city>
 ```
 
 El archivo debe descargarse del artefacto validado del workflow `Yvy City Buildings` antes de ejecutar la carga. No subir el ZIP del artefacto ni usar la URL temporal de Actions. El dominio del Worker se obtiene de Cloudflare tras el deploy; usar esa URL en `VITE_OVERTURE_BUILDINGS_URL` y reconstruir Yvy City.
