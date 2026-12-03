@@ -16,7 +16,7 @@ Yvy City es un producto web municipal autónomo para equipos de gobierno y plani
 | Datos / teledetección | Priorizar GHSL built-up surface 10 m para morfología; no usar altura GHSL 100 m como altura edilicia | La escala de 100 m no soporta afirmaciones por edificio o parcela |
 | Diseño UX | Una escena principal, controles discretos, panel lateral y fichas contextuales | Mantener jerarquía visual y reducir ruido de capas |
 | Gobierno de datos | Fuente, fecha, escala/resolución, cobertura, licencia y tipo de evidencia por capa | Trazabilidad y límites explícitos |
-| Infraestructura | Overpass público sólo para prototipo; backend con caché compartida para producción | Evitar dependencia de una API comunitaria sin SLA |
+| Infraestructura | Fuentes públicas sólo bajo demanda y con límites; sin backend ni servicios pagos en esta etapa | Mantener costo cero y no simular disponibilidad operativa |
 | Geomática / ordenamiento | Mantener separados límite municipal, ejido urbano, localidad censal y departamento | Son unidades territoriales distintas, con efectos legales y estadísticos diferentes |
 | Seguridad / legal | No distribuir catastro ni datos con licencia incierta sin autorización | Separar acceso técnico de derecho de reutilización comercial |
 
@@ -81,7 +81,7 @@ Fuentes oficiales:
 - GHS-BUILT-H: https://human-settlement.emergency.copernicus.eu/download.php?ds=builtH
 - Catálogo JRC / documentación técnica: https://human-settlement.emergency.copernicus.eu/documents/GHSL_Data_Package_2023.pdf
 
-**Pipeline requerido antes de activar la capa:** identificar tile que contiene Cerrillos; descargar GeoTIFF oficial; validar CRS, tamaño de pixel, NoData y rango; recortar con polígono de estudio validado; reproyectar a EPSG:3857 o generar COG/tile service; comparar visualmente con edificios OSM; documentar fecha, escala, método y atribución. No incluir el raster en Git si excede los límites del repositorio; usar R2 o servicio raster.
+**Pipeline requerido antes de activar la capa:** identificar tile que contiene Cerrillos; descargar GeoTIFF oficial; validar CRS, tamaño de pixel, NoData y rango; recortar con geometría de estudio validada; generar una representación regional optimizada y estática; comparar visualmente con edificios OSM; documentar fecha, escala, método y atribución. Mantener el resultado dentro de los límites del hosting estático gratuito; si no cabe, reducir resolución/ámbito o dejar la capa fuera. No incorporar R2, Workers ni un servidor raster para resolverlo.
 
 ## 5. Contratos de datos por capa
 
@@ -101,7 +101,7 @@ No se deben fusionar unidades espaciales distintas sin una metodología de agreg
 ## 6. Bloqueos para producción
 
 1. Autorización escrita para uso comercial del servicio catastral provincial o reemplazo por una fuente con licencia compatible.
-2. Backend Yvy para consultas externas: caché compartida, rate limit, timeouts, observabilidad y proveedor con condiciones de servicio adecuadas.
+2. Sustituir consultas públicas intensivas por datos estáticos regionales y cacheados. No agregar backend ni proveedor pago mientras no exista financiación y una necesidad operativa demostrada.
 3. Validación visual y funcional en navegador de cobertura, CORS, selección y rendimiento.
 4. Validación geométrica y jurídica de la capa provincial de límites municipales; solicitar a DGI/Municipio el vector oficial del ejido urbano establecido por Ordenanza 379/2016. El Anexo I es un plano escaneado, no un dataset georreferenciado; la identificación del servicio municipal no equivale a validación ni a licencia de uso.
 5. Convenios o datasets municipales para datos operativos.
