@@ -48,6 +48,16 @@ const map = createCityMap('map', municipality, (feature) => {
   const element = $('#base-status');
   element.textContent = status === 'connected' ? 'ESTILO CARGADO' : 'NO DISPONIBLE';
   element.classList.toggle('pending', status !== 'connected');
+}, (status) => {
+  const element = $('#overture-status');
+  const labels = {
+    configured: 'CONFIGURADO',
+    connected: 'DISPONIBLE',
+    error: 'ERROR DE FUENTE',
+    unconfigured: 'SIN ENDPOINT',
+  };
+  element.textContent = labels[status] || 'NO DISPONIBLE';
+  element.classList.toggle('pending', status !== 'connected');
 });
 
 $('#zoom-in').addEventListener('click', () => map.zoomIn({ duration: 250 }));
