@@ -87,6 +87,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
   let powerRequest;
   let powerTimer;
   let powerSourceReady = false;
+  let powerVisible = config.power?.enabled === true;
   let lastPowerBounds = '';
 
   async function refreshParcels() {
@@ -123,7 +124,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
   }
 
   async function refreshPower() {
-    if (!powerSourceReady || !map.getSource('yvy-power')) return;
+    if (!powerSourceReady || !powerVisible || !map.getSource('yvy-power')) return;
     if (map.getZoom() < (config.power?.minZoom ?? 12)) {
       powerRequest?.abort();
       powerRequest = null;
@@ -228,12 +229,15 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     available.add('power');
     featureLayers.push('yvy-power-areas', 'yvy-power-lines', 'yvy-power-points');
     powerSourceReady = true;
-    refreshPower();
+    for (const id of OVERLAYS.power.ids) map.setLayoutProperty(id, 'visibility', powerVisible ? 'visible' : 'none');
+    if (powerVisible) refreshPower();
     map.on('moveend', () => {
       window.clearTimeout(parcelTimer);
       parcelTimer = window.setTimeout(refreshParcels, 250);
-      window.clearTimeout(powerTimer);
-      powerTimer = window.setTimeout(refreshPower, 650);
+      if (powerVisible) {
+        window.clearTimeout(powerTimer);
+        powerTimer = window.setTimeout(refreshPower, 650);
+      }
     });
 
     map.on('click', (event) => {
@@ -273,6 +277,17 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     const ids = definition?.ids || (definition?.id ? [definition.id] : []);
     for (const id of ids) {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+    }
+    if (key === 'power') {
+      powerVisible = visible;
+      if (visible) refreshPower();
+      else {
+        powerRequest?.abort();
+        powerRequest = null;
+        lastPowerBounds = '';
+        map.getSource('yvy-power')?.setData({ type: 'FeatureCollection', features: [] });
+        onPowerStatus?.('idle');
+      }
     }
   };
   map.hasOverlay = (key) => available.has(key);
