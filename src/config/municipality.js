@@ -13,6 +13,13 @@ export const municipality = Object.freeze({
   bearing: -18,
   minZoom: 11,
   maxZoom: 20,
+  power: {
+    endpoint: 'https://overpass-api.de/api/interpreter',
+    minZoom: 12,
+    attribution: '© OpenStreetMap contributors · ODbL',
+    sourceLabel: 'OpenStreetMap · infraestructura cartografiada',
+    timeoutMs: 25000,
+  },
   cadastre: {
     endpoint: 'https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer/2/query',
     where: 'TIPO = 0',
