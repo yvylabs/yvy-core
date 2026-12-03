@@ -17,7 +17,7 @@ pnpm exec vite --config apps/city/vite.config.js apps/city
 Desde la raíz del repositorio:
 
 ```bash
-node --test apps/city/tests
+node --test apps/city/tests/*.test.js
 pnpm exec vite build --config apps/city/vite.config.js apps/city
 pnpm exec vite preview --config apps/city/vite.config.js apps/city
 ```
