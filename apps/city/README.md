@@ -1,26 +1,30 @@
 # Yvy City — Cerrillos
 
-Aplicación municipal 3D independiente dentro del monorepo Yvy Core. No reemplaza el catálogo, los dossiers ni los contratos de datos de Yvy Core.
+Aplicación municipal 3D autónoma, con ciclo de dependencias y build independientes de Yvy Core. Comparte repositorio Git, no runtime, lockfile, dependencias ni pipeline de compilación con el producto Core.
+
+## Requisitos
+
+- Node.js 22.12 o superior.
+- npm incluido con Node.js.
 
 ## Desarrollo
 
-Requiere Node.js 22 y las dependencias del monorepo instaladas con `pnpm install --frozen-lockfile` desde la raíz.
-
-Desde la raíz del repositorio:
+Desde este directorio:
 
 ```bash
-pnpm exec vite --config apps/city/vite.config.js apps/city
+npm ci
+npm run dev
 ```
 
 ## Validación
 
-Desde la raíz del repositorio:
-
 ```bash
-node --test apps/city/tests/*.test.js
-pnpm exec vite build --config apps/city/vite.config.js apps/city
-pnpm exec vite preview --config apps/city/vite.config.js apps/city
+npm test
+npm run build
+npm run preview
 ```
+
+El archivo `package-lock.json` fija el árbol completo de dependencias de esta aplicación. No instalar ni resolver dependencias desde la raíz del repositorio.
 
 ## Arquitectura
 
@@ -30,8 +34,6 @@ pnpm exec vite preview --config apps/city/vite.config.js apps/city
 - `docs/FUENTES.md`: procedencia, licencia, cobertura y limitaciones.
 - `docs/REFERENCIA_BAIRESGRID.md`: matriz funcional y plan de implementación.
 - `docs/DECISIONES_DE_PRODUCTO.md`: decisiones multidisciplinarias, prioridades, contratos de datos y criterios de aceptación.
-
-La aplicación se construye de forma independiente desde este directorio. El build principal de Yvy Core no se modifica.
 
 ## Estado de datos
 
