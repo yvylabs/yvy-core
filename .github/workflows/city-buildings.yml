@@ -50,7 +50,11 @@ jobs:
       - name: Build regional PMTiles
         run: |
           tippecanoe -fo build/overture/cerrillos-buildings.pmtiles -Z12 -z16 -l building -n 'Cerrillos buildings' -N 'Overture Maps building footprints' -A '© Overture Maps Foundation; includes OpenStreetMap contributors' build/overture/buildings.geojson
-          tippecanoe -fo build/overture/cerrillos-building-parts.pmtiles -Z14 -z17 -l building_part -n 'Cerrillos building parts' -N 'Overture Maps building parts' -A '© Overture Maps Foundation; includes OpenStreetMap contributors' build/overture/building_parts.geojson
+          if python -c "import json,sys; sys.exit(0 if json.load(open('build/overture/building_parts.geojson', encoding='utf-8')).get('features') else 1)"; then
+            tippecanoe -fo build/overture/cerrillos-building-parts.pmtiles -Z14 -z17 -l building_part -n 'Cerrillos building parts' -N 'Overture Maps building parts' -A '© Overture Maps Foundation; includes OpenStreetMap contributors' build/overture/building_parts.geojson
+          else
+            echo 'No building_part features in this Overture release/bbox; omitting optional parts PMTiles.' 
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: cerrillos-overture-buildings-${{ github.sha }}
