@@ -70,10 +70,10 @@ npx wrangler@4 login
 npx wrangler@4 r2 object put yvy-data/city/cerrillos-buildings.pmtiles \
   --file ./cerrillos-buildings.pmtiles \
   --content-type application/vnd.pmtiles
-npx wrangler@4 deploy --var CORS_ORIGIN:https://<dominio-publico-de-yvy-city>
+npx wrangler@4 deploy --var CORS_ORIGIN:https://city.example
 ```
 
-El archivo debe descargarse del artefacto validado del workflow `Yvy City Buildings` antes de ejecutar la carga. No subir el ZIP del artefacto ni usar la URL temporal de Actions. El dominio del Worker se obtiene de Cloudflare tras el deploy; usar esa URL en `VITE_OVERTURE_BUILDINGS_URL` y reconstruir Yvy City.
+`https://city.example` es un ejemplo reservado: reemplazarlo por el origen exacto de producción (esquema + host, sin ruta). El archivo debe descargarse del artefacto validado del workflow `Yvy City Buildings` antes de ejecutar la carga. No subir el ZIP del artefacto ni usar la URL temporal de Actions. El dominio del Worker se obtiene de Cloudflare tras el deploy; usar esa URL en `VITE_OVERTURE_BUILDINGS_URL` y reconstruir Yvy City.
 
 Antes de habilitar el overlay en producción, comprobar desde el dominio final:
 - `HEAD` devuelve `200`, tamaño y `Accept-Ranges: bytes`.
