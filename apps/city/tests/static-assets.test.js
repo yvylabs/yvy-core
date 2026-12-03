@@ -34,3 +34,12 @@ test('GHSL image and provenance manifest are consistent and static-hosting safe'
   assert.ok(manifest.observed_value_min >= 0 && manifest.observed_value_max <= 100);
   assert.match(manifest.study_bbox_note, /not an official municipal or ejido boundary/i);
 });
+
+test('GHSL interface describes the integrated layer without stale status text', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /FRACCIÓN CONSTRUIDA POR CELDA · 2018/);
+  assert.match(html, /resolución nativa 10 m · BUFRAC 0–100/);
+  assert.match(html, /no identifica huellas, parcelas ni alturas individuales/i);
+  assert.doesNotMatch(html, /todavía no descargado ni integrado/i);
+});
