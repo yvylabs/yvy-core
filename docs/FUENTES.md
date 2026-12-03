@@ -25,7 +25,7 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 
 ## Fuentes pendientes de validación
 
-No se conectan todavía datos de energía, cortes eléctricos, tránsito, vuelos, transporte público, sensores, catastro, obras ni normativa municipal de Cerrillos. La conexión de cada fuente requiere confirmar cobertura geográfica, frecuencia, licencia, estabilidad técnica y posibilidad de uso comercial.
+Siguen pendientes datos de energía y cortes eléctricos locales, tránsito, vuelos, transporte público, sensores, obras y normativa municipal de Cerrillos. La capa catastral provincial ya tiene una consulta dinámica implementada, pero su validación funcional y sus condiciones de reutilización comercial siguen pendientes. La conexión de cada fuente requiere confirmar cobertura geográfica, frecuencia, licencia, estabilidad técnica y posibilidad de uso comercial.
 
 ## Fuentes candidatas para la siguiente iteración
 
