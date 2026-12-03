@@ -163,7 +163,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
           'fill-extrusion-height': ['to-number', ['get', 'render_height'], 0],
           'fill-extrusion-base': ['to-number', ['get', 'render_min_height'], 0],
           'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true,
-        }, layout: {}, minzoom: 14, filter: ['all', ['has', 'render_height'], ['>', ['to-number', ['get', 'render_height'], 0], 0]],
+        }, layout: {}, minzoom: 14, filter: ['all', ['has', 'render_height'], ['>', ['to-number', ['get', 'render_height'], 0], 0], ['!=', ['get', 'hide_3d'], true]],
       },
       { key: 'parks', paint: { 'fill-color': '#6d967b', 'fill-opacity': 0.42, 'fill-outline-color': '#a3c4a7' }, layout: {}, minzoom: 10 },
       { key: 'water', paint: { 'fill-color': '#477d91', 'fill-opacity': 0.52, 'fill-outline-color': '#8ab5c1' }, layout: {}, minzoom: 8 },
