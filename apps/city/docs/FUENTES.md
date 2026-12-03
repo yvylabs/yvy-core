@@ -22,6 +22,20 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Referencia de esquema:** https://openmaptiles.org/docs/schema/#building
 - **Estado:** capa disponible según datos y atributos de las teselas; no equivale a un relevamiento municipal de alturas.
 
+## Cobertura edilicia ampliada — Overture Maps Foundation (prioridad alta)
+
+- **Producto:** Overture Maps Buildings, tipos `building` y `building_part`.
+- **Cobertura:** global; combina OSM (prioridad de conflación), Esri Community Maps, Microsoft Global ML Building Footprints, Google Open Buildings y otras fuentes compatibles. El tema `building_part` proviene de OSM.
+- **Geometría:** huella exterior del edificio; las partes permiten representar volúmenes diferenciados cuando existen.
+- **Atributos 3D disponibles en el esquema:** `height`, `num_floors`, `min_height`, `min_floor`, `roof_shape`, `roof_height`, `facade_material`, `roof_material`, `has_parts`. Son opcionales; no se debe asumir que cada huella tiene altura ni partes.
+- **Licencia:** ODbL para el tema Buildings. Overture declara que verifica compatibilidad de las fuentes incorporadas.
+- **Actualización:** publicaciones mensuales. La versión debe fijarse por release y conservarse en los metadatos de cada artefacto derivado.
+- **Calidad:** Overture advierte que las huellas derivadas de ML pueden tener menor precisión, especialmente en el Sur Global. La conflación prioriza OSM y excluye ciertas geometrías inválidas, pero no sustituye la validación local.
+- **Plan de integración:** extraer sólo el ámbito de trabajo de Cerrillos desde GeoParquet oficial, conservar `id`, `sources`, release, atributos y procedencia; generar PMTiles/tiles vectoriales propios y servirlos desde infraestructura Yvy. No consultar el dataset mundial desde el navegador ni incluir archivos nacionales masivos en Git.
+- **Regla 3D:** priorizar `height` y `min_height` cuando estén presentes; después `num_floors` con coeficiente explícito y etiquetado como estimación; usar `building_part` para geometría por partes. Si no hay evidencia vertical, mantener una masa ilustrativa separada.
+- **Fuentes oficiales:** https://docs.overturemaps.org/guides/buildings/ ; https://docs.overturemaps.org/schema/reference/buildings/building/ ; https://docs.overturemaps.org/schema/reference/buildings/building-part/
+- **Estado:** fuente prioritaria identificada, todavía no extraída ni integrada en Yvy City.
+
 ## Infraestructura eléctrica cartografiada — OpenStreetMap
 
 - **Consulta:** Overpass API, endpoint `https://ovp.dresel.systems/api-sa/interpreter`.
@@ -103,6 +117,16 @@ Siguen pendientes datos de energía y cortes eléctricos locales, tránsito, vue
 - **Servicio:** GeoServer provincial con servicios WMS/WFS y catálogo de capas.
 - **URL:** https://geoportal.salta.gob.ar/geoserver/
 - **Estado:** fuente institucional candidata. Las capas específicas para Cerrillos, sus metadatos y condiciones de reutilización deben validarse antes de integrarlas.
+
+### Fuente de contraste de huellas — Microsoft South America Building Footprints
+
+- **Cobertura publicada para Argentina:** 3.427.787 huellas, GeoJSONL comprimido (~323 MB), EPSG:4326.
+- **Antigüedad de imagen:** Maxar 2020–2021.
+- **Licencia:** ODbL.
+- **Calidad publicada por Microsoft:** en su conjunto de evaluación, precisión 96,0 % y recall 68,7 %; no son métricas específicas de Cerrillos. Microsoft advierte variación local y recomienda inspección antes de usar/importar.
+- **Uso propuesto:** fuente de contraste/QA para detectar vacíos o diferencias en la cobertura Overture/OSM; no duplicar huellas coincidentes ni asumir alturas 3D, porque el producto publica polígonos de huella.
+- **Referencia:** https://github.com/microsoft/SouthAmericaBuildingFootprints
+- **Estado:** no descargado ni integrado.
 
 ## Catastro urbano provincial — capa dinámica
 
