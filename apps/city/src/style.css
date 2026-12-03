@@ -37,3 +37,5 @@
 :where(button,a,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .switch input:focus-visible+.slider{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.layer-symbol.ghsl{border:1px solid #8b9f8c;background:linear-gradient(135deg,#426b59 0%,#8aa77b 48%,#d6c18b 100%)}
