@@ -77,6 +77,7 @@ jobs:
             echo "Static PMTiles is already current."
           else
             git commit -m "data(city): update Cerrillos Overture PMTiles"
+            git pull --rebase origin "$GITHUB_REF_NAME"
             git push
           fi
       - uses: actions/upload-artifact@v4
