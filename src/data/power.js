@@ -42,7 +42,8 @@ export async function fetchPowerInfrastructure(bounds, signal, options = {}) {
   const north = bounds.getNorth();
   const east = bounds.getEast();
   const bbox = [south, west, north, east].map((value) => value.toFixed(4)).join(',');
-  const cacheKey = bbox;
+  const endpoint = options.endpoint || DEFAULT_OVERPASS_URL;
+  const cacheKey = endpoint + '|' + bbox;
   if (responseCache.has(cacheKey)) {
     const cached = responseCache.get(cacheKey);
     responseCache.delete(cacheKey);
@@ -54,13 +55,14 @@ export async function fetchPowerInfrastructure(bounds, signal, options = {}) {
     way["power"~"^(substation|plant|generator)$"](${bbox});
     node["power"~"^(substation|plant|generator|tower|pole)$"](${bbox});
   );out body geom;`;
-  const url = new URL(options.endpoint || DEFAULT_OVERPASS_URL);
+  const url = new URL(endpoint);
   url.searchParams.set('data', query);
   const controller = new AbortController();
   const relayAbort = () => controller.abort();
   if (signal?.aborted) controller.abort();
   else signal?.addEventListener('abort', relayAbort, { once: true });
-  const timeout = setTimeout(() => controller.abort(), options.timeoutMs || 25000);
+  let timedOut = false;
+  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, options.timeoutMs || 25000);
   try {
     const response = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('OpenStreetMap Overpass HTTP ' + response.status);
@@ -70,6 +72,9 @@ export async function fetchPowerInfrastructure(bounds, signal, options = {}) {
     const result = toGeoJson(payload.elements);
     cacheResult(cacheKey, result);
     return result;
+  } catch (error) {
+    if (timedOut) throw new Error('Tiempo de espera agotado consultando Overpass');
+    throw error;
   } finally {
     clearTimeout(timeout);
     signal?.removeEventListener('abort', relayAbort);
