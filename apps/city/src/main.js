@@ -82,7 +82,11 @@ for (const [key, selector] of [['parcels', '#parcels-toggle'], ['ghsl', '#ghsl-t
       input.disabled = true;
       input.closest('.layer-row').classList.add('unavailable');
       input.closest('.layer-row').title = 'Esta capa no está disponible en la cartografía base actual.';
+      if (key === 'ghsl') $('#ghsl-legend').hidden = true;
+      return;
     }
+    map.setOverlayVisible(key, input.checked);
+    if (key === 'ghsl') $('#ghsl-legend').hidden = !input.checked;
   });
 }
 
