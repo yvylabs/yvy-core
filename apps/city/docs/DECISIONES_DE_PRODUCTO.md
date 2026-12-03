@@ -60,8 +60,8 @@ Yvy City es un producto web municipal autónomo para equipos de gobierno y plani
 
 ## 4. Decisión de teledetección: qué GHSL usar
 
-1. **Primario:** GHS-BUILT-S R2023A, época 2018, 10 m, `BUFRAC`. Describe superficie construida agregada por celda; sirve para caracterizar tejido urbano, no para delimitar edificios individuales.
-2. **Complementario:** GHS-BUILT-C R2023A, época 2018, 10 m. La capa funcional distingue residencial/no residencial y la capa MSZ clasifica zonas morfológicas. Debe explicarse su taxonomía.
+1. **Primario:** `GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10_V1_0`, GHS-BUILT-S R2023A, época 2018, 10 m, `BUFRAC` (Byte, 0–100; NoData 255). La resolución 10 m corresponde a E2018; no asumir una serie multitemporal 10 m. Describe superficie construida agregada por celda; sirve para caracterizar tejido urbano, no para delimitar edificios individuales.
+2. **Complementario:** GHS-BUILT-C R2023A, época 2018, 10 m. `FUN`: 0 no construido, 1 residencial, 2 no residencial (NoData 255); `MSZ`: clases morfológicas 1–25 (NoData 255). Debe explicarse su taxonomía.
 3. **Contexto:** GHS-BUILT-H R2023A, época 2018, 100 m. La altura media es una estadística de celda; no se debe extruir cada edificio ni asignar a una parcela.
 
 Fuentes oficiales:
@@ -91,7 +91,7 @@ No se deben fusionar unidades espaciales distintas sin una metodología de agreg
 1. Autorización escrita para uso comercial del servicio catastral provincial o reemplazo por una fuente con licencia compatible.
 2. Backend Yvy para consultas externas: caché compartida, rate limit, timeouts, observabilidad y proveedor con condiciones de servicio adecuadas.
 3. Validación visual y funcional en navegador de cobertura, CORS, selección y rendimiento.
-4. Validación geométrica y jurídica de la capa provincial de límites municipales y obtención del polígono normativo del ejido urbano (Ordenanza 379/2016); la identificación del servicio municipal no equivale a validación ni a licencia de uso.
+4. Validación geométrica y jurídica de la capa provincial de límites municipales; solicitar a DGI/Municipio el vector oficial del ejido urbano establecido por Ordenanza 379/2016. El Anexo I es un plano escaneado, no un dataset georreferenciado; la identificación del servicio municipal no equivale a validación ni a licencia de uso.
 5. Convenios o datasets municipales para datos operativos.
 
 ## 7. Modelo territorial de Cerrillos
@@ -100,7 +100,7 @@ Se deben conservar cuatro unidades diferenciadas y versionadas:
 
 1. **Departamento Cerrillos:** unidad político-administrativa provincial; no representa el alcance de la ciudad.
 2. **Municipio de Cerrillos:** jurisdicción de gobierno local; la IDE provincial publica una capa poligonal de límites municipales con atributos `NOMBRE`, `LEY` y `DEPARTAMENTO`. La geometría y sus condiciones de reutilización aún deben validarse.
-3. **Ejido urbano:** ámbito definido por la normativa local y el planeamiento urbano; la Ordenanza 379/2016 describe límites y categorías de suelo. No se debe inferir del polígono municipal ni del catastro visible.
+3. **Ejido urbano:** ámbito definido por la Ordenanza 379/2016, artículo 5, y el Anexo I / Gráfico I. El PDF normativo contiene un plano parcelario y una descripción de límites, pero no una geometría vectorial descargable. El anexo es referencia documental para georreferenciación y control, no polígono listo para producción. No se debe inferir del polígono municipal ni del catastro visible.
 4. **Localidad censal Cerrillos:** unidad estadística del INDEC basada en continuidad física; su licencia publicada no está especificada y su finalidad es estadística.
 
 La vista inicial puede centrarse en el tejido urbano, pero el encuadre y las consultas deben poder distinguir estos ámbitos. Ninguna capa de contexto se recorta o etiqueta como municipal sin declarar qué geometría se usó.
