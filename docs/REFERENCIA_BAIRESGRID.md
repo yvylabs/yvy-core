@@ -10,7 +10,7 @@ Referencia funcional: https://bairesgrid.jpdjere.com/
 
 | Componente | Qué aporta | Situación en Cerrillos |
 |---|---|---|
-| Escena urbana 3D | Calles, manzanas, edificios y relieve visual | Parcial: MapLibre/OpenFreeMap; extrusión sólo con altura explícita |
+| Escena urbana 3D | Calles, manzanas, edificios y relieve visual | Parcial: MapLibre/OpenFreeMap; extrusión con altura aproximada derivada de atributos OSM |
 | Catastro y parcelas | Identificación de parcelas y atributos | Consulta provincial dinámica implementada; validación navegador y permiso comercial pendientes |
 | Densidad y altura construida | Volumetría agregada derivada de satélite | GHSL-BUILT-H candidato: 100 m, época 2018; no representa edificios individuales |
 | Parques y espacio público | Áreas verdes, senderos, canchas, árboles | Parcial según cobertura OSM |
