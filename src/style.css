@@ -19,3 +19,17 @@
 @media(max-width:760px){.topbar{height:54px;padding:0 14px}.about-button{font-size:8px;padding:8px}.workspace{height:calc(100% - 54px);display:flex;flex-direction:column-reverse}.map-stage{flex:1;min-height:0}.sidebar{flex:0 0 auto;border-right:0;border-top:1px solid var(--line)}.sidebar-heading{padding:10px 16px 8px}.sidebar-heading h1{font-size:19px;margin:5px 0 2px}.sidebar-heading p{font-size:10px}.eyebrow{font-size:8px}.panel-section{padding:6px 10px}.section-title{margin:0 4px 6px}.layers-section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}.layers-section .section-title{grid-column:1/-1}.layer-row{padding:5px 3px;gap:7px}.layer-symbol{width:20px;height:20px}.layer-copy strong{font-size:9px}.layer-copy small{font-size:8px}.switch{transform:scale(.85);transform-origin:right center}.weather-panel{padding:8px 14px}.weather-content{min-height:55px;padding-top:8px}.weather-temperature{font-size:27px}.weather-condition strong{font-size:9px}.weather-condition span{font-size:8px}.weather-metrics{margin-top:7px}.weather-source{margin-top:5px;font-size:6px}.data-status{display:none}.sidebar-note,.sidebar-bottom{display:none}.action-row{padding:5px}.action-row small{display:none}.action-row strong{font-size:9px}.action-icon{width:18px;font-size:13px}.map-hint{font-size:7px;bottom:12px}.about-modal{padding:25px 22px}.about-modal h2{font-size:21px}}
 
 .layer-symbol.power{border-color:#a48c62}.layer-symbol.power:after{border:0;border-top:2px solid #d8b77e;inset:11px 3px;transform:rotate(-25deg)}
+
+.source-details{margin:0 18px 12px;border:1px solid var(--line);border-radius:7px;background:#ffffff03}
+.source-details summary{padding:11px 12px;cursor:pointer;list-style:none;color:#8fa19f;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.source-details summary::-webkit-details-marker{display:none}
+.source-details summary:after{content:'+';float:right;color:var(--accent);font-size:12px}
+.source-details[open] summary:after{content:'−'}
+.source-item{padding:8px 12px;border-top:1px solid var(--line)}
+.source-item strong,.source-item span,.source-item small{display:block}
+.source-item strong{font-size:10px;font-weight:600;color:#d7e1e0}
+.source-item span{font-size:9px;color:#a4b3b3;margin-top:3px}
+.source-item small{font-size:8px;line-height:1.5;color:#788990;margin-top:3px}
+.source-rule{margin:8px 12px 11px;color:#77868d;font-size:8px;line-height:1.55}
+.source-details:focus-within{border-color:#9bd5c155}
+@media(max-width:760px){.source-details{margin:0 10px 8px}.source-details summary{padding:8px 10px}.source-item{padding:6px 10px}}
