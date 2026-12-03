@@ -57,3 +57,16 @@ No se conectan todavía datos de energía, cortes eléctricos, tránsito, vuelos
 - **Servicio:** GeoServer provincial con servicios WMS/WFS y catálogo de capas.
 - **URL:** https://geoportal.salta.gob.ar/geoserver/
 - **Estado:** fuente institucional candidata. Las capas específicas para Cerrillos, sus metadatos y condiciones de reutilización deben validarse antes de integrarlas.
+
+## Catastro urbano provincial — capa dinámica
+
+- **Organismo:** Dirección General de Inmuebles, Gobierno de Salta.
+- **Servicio:** `Servicio_GIS/Mapa_Catastral_Salta/MapServer/2` — capa `Parcelas Urbanas`.
+- **Consulta:** ArcGIS REST Query, geometría de la extensión visible del mapa, salida GeoJSON en EPSG:4326.
+- **Filtro:** `TIPO = 0` (Urbano).
+- **Atributos usados:** identificador de catastro, localidad, sección, manzana, parcela, finca y fecha de modificación, cuando estén disponibles.
+- **Uso en Yvy City:** consulta bajo demanda a medida que se navega; no se descargan ni almacenan copias permanentes del catastro.
+- **Atribución:** Dirección General de Inmuebles · Gobierno de la Provincia de Salta.
+- **Límite jurídico:** los metadatos técnicos del servicio no especifican una licencia abierta ni una autorización expresa de redistribución comercial. La capa se mantiene como consulta de referencia y no se empaqueta ni redistribuye. Antes de ofrecerla como componente comercial estable, corresponde obtener confirmación escrita del organismo.
+- **Límite geográfico:** el servicio devuelve parcelas urbanas que intersectan la extensión visible; todavía no se dispone de un polígono oficial validado para recortar estrictamente el ejido urbano de Cerrillos. No debe interpretarse como cobertura catastral completa del municipio.
+- **Estado:** conexión implementada; validación de disponibilidad, CORS y comportamiento real en navegador pendiente.

@@ -28,6 +28,7 @@
           </section>
           <section class="panel-section layers-section">
             <div class="section-title">CIUDAD</div>
+            <div class="layer-row"><span class="layer-symbol cadastral"></span><span class="layer-copy"><strong>Parcelas catastrales</strong><small>Catastro provincial · urbanas</small></span><label class="switch"><input id="parcels-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
             <div class="layer-row"><span class="layer-symbol buildings"></span><span class="layer-copy"><strong>Volumetría 3D</strong><small>Edificios de cartografía base</small></span><label class="switch"><input id="buildings-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
             <div class="layer-row"><span class="layer-symbol green"></span><span class="layer-copy"><strong>Espacios verdes</strong><small>Parques y plazas mapeados</small></span><label class="switch"><input id="parks-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
             <div class="layer-row"><span class="layer-symbol water"></span><span class="layer-copy"><strong>Agua</strong><small>Hidrografía cartográfica</small></span><label class="switch"><input id="water-toggle" type="checkbox" checked /><span class="slider"></span></label></div>
@@ -41,6 +42,7 @@
           <section class="data-status">
             <div class="status-heading"><span class="status-dot"></span> ESTADO DE LA EXPERIENCIA</div>
             <div class="status-line"><span>Cartografía base</span><b>DISPONIBLE</b></div>
+            <div class="status-line"><span>Catastro provincial</span><b id="cadastre-status" class="pending">CONSULTANDO</b></div>
             <div class="status-line"><span>Datos municipales</span><b class="pending">PENDIENTES</b></div>
             <div class="status-line"><span>Clima oficial (SMN)</span><b id="weather-status" class="pending">CONSULTANDO</b></div>
             <div class="status-line"><span>Otros flujos en vivo</span><b class="pending">NO CONECTADOS</b></div>
@@ -62,7 +64,7 @@
           <div class="eyebrow">YVY CITY · CERRILLOS</div><h2 id="about-title">Una ciudad, varias capas de evidencia.</h2>
           <p>Yvy City toma como referencia la experiencia de BairesGrid: una maqueta urbana 3D que combina geografía, infraestructura y señales de actividad. Cada fuente se incorpora por separado y conserva su procedencia.</p>
           <h3>Qué estás viendo ahora</h3>
-          <ul><li><b>Real:</b> geometrías de calles, edificios, espacios verdes, agua y ferrocarril disponibles en la cartografía OpenStreetMap/OpenFreeMap.</li><li><b>Real:</b> observaciones meteorológicas oficiales del SMN. Se muestra la estación más cercana y su distancia; no se presenta como medición exacta de Cerrillos.</li><li><b>Ilustrativo:</b> la volumetría 3D depende de los atributos disponibles en la cartografía; no es un catastro ni un modelo de elevación oficial.</li><li><b>Pendiente:</b> capas municipales verificadas, equipamientos, infraestructura, movilidad y otras fuentes dinámicas de Cerrillos.</li></ul>
+          <ul><li><b>Real:</b> geometrías de calles, edificios, espacios verdes, agua y ferrocarril disponibles en la cartografía OpenStreetMap/OpenFreeMap.</li><li><b>Real:</b> parcelas urbanas consultadas al servicio catastral provincial de Salta. La consulta es dinámica y se limita al área visible; la fuente no declara en sus metadatos una licencia de redistribución comercial.</li><li><b>Real:</b> observaciones meteorológicas oficiales del SMN. Se muestra la estación más cercana y su distancia; no se presenta como medición exacta de Cerrillos.</li><li><b>Ilustrativo:</b> la volumetría 3D depende de los atributos disponibles en la cartografía; no es un catastro ni un modelo de elevación oficial.</li><li><b>Pendiente:</b> validación formal de derechos de reutilización comercial del servicio catastral, datos municipales propios, equipamientos, infraestructura, movilidad y otras fuentes dinámicas de Cerrillos.</li></ul>
           <p class="modal-foot">Cada dato municipal incorporado deberá mostrar fuente, fecha de actualización, cobertura y condición de uso.</p>
         </section>
       </div>

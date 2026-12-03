@@ -2,7 +2,9 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+const CADASTRE_LAYER = 'https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer/2/query';
 const OVERLAYS = {
+  parcels: { id: 'yvy-cadastral-parcels' },
   buildings: { id: 'yvy-buildings-3d', sourceLayer: 'building', type: 'fill-extrusion' },
   parks: { id: 'yvy-parks', sourceLayer: 'park', type: 'fill' },
   water: { id: 'yvy-water', sourceLayer: 'water', type: 'fill' },
@@ -14,7 +16,64 @@ function findLayerSource(style, sourceLayer) {
   return match ? { source: match.source, sourceLayer: match['source-layer'] } : null;
 }
 
-export function createCityMap(container, config, onFeature) {
+function queryUrl(parameters) {
+  const url = new URL(CADASTRE_LAYER);
+  for (const [key, value] of Object.entries(parameters)) url.searchParams.set(key, String(value));
+  return url.toString();
+}
+
+async function fetchArcgisJson(parameters, signal) {
+  const response = await fetch(queryUrl(parameters), { signal, headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Catastro HTTP ' + response.status);
+  const payload = await response.json();
+  if (payload.error) throw new Error(payload.error.message || 'Error del servicio catastral');
+  return payload;
+}
+
+function boundsParameters(bounds) {
+  return {
+    where: 'TIPO = 0',
+    geometry: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()].join(','),
+    geometryType: 'esriGeometryEnvelope',
+    inSR: 4326,
+    spatialRel: 'esriSpatialRelIntersects',
+  };
+}
+
+async function fetchParcels(bounds, signal) {
+  const spatial = boundsParameters(bounds);
+  const fields = 'OBJECTID,CATASTRO,LOCALID,SECCION,NRO_MANZANA,LET_MANZANA,NRO_PARCELA,LET_PARCELA,TIPO,FINCA,FECHAMOD,NROPUERTA';
+  const result = await fetchArcgisJson({
+    ...spatial, outFields: fields, returnGeometry: true, outSR: 4326, f: 'geojson',
+  }, signal);
+  if (!result.exceededTransferLimit) return result;
+
+  const ids = await fetchArcgisJson({ ...spatial, returnIdsOnly: true, f: 'json' }, signal);
+  const objectIds = ids.objectIds || [];
+  const features = [];
+  for (let index = 0; index < objectIds.length; index += 400) {
+    const chunk = objectIds.slice(index, index + 400);
+    const page = await fetchArcgisJson({
+      objectIds: chunk.join(','), outFields: fields, returnGeometry: true, outSR: 4326, f: 'geojson',
+    }, signal);
+    features.push(...(page.features || []));
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+function cadastralDetails(properties) {
+  const labels = {
+    CATASTRO: 'Catastro', LOCALID: 'Localidad', SECCION: 'Sección',
+    NRO_MANZANA: 'Manzana', LET_MANZANA: 'Letra de manzana',
+    NRO_PARCELA: 'Parcela', LET_PARCELA: 'Letra de parcela',
+    FINCA: 'Finca', NROPUERTA: 'Número de puerta', FECHAMOD: 'Modificación',
+  };
+  return Object.entries(labels)
+    .filter(([key]) => properties[key] !== null && properties[key] !== undefined && properties[key] !== '')
+    .map(([key, label]) => [label, properties[key]]);
+}
+
+export function createCityMap(container, config, onFeature, onCadastreStatus) {
   const map = new maplibregl.Map({
     container, style: STYLE_URL, center: config.center, zoom: config.zoom,
     pitch: config.pitch, bearing: config.bearing, minZoom: config.minZoom,
@@ -26,6 +85,36 @@ export function createCityMap(container, config, onFeature) {
 
   const available = new Set();
   const featureLayers = [];
+  let parcelRequest;
+  let parcelTimer;
+  let parcelSourceReady = false;
+  let lastParcelBounds = '';
+
+  async function refreshParcels() {
+    if (!parcelSourceReady || !map.getSource('yvy-cadastral')) return;
+    if (map.getZoom() < 13) {
+      onCadastreStatus?.('idle');
+      return;
+    }
+    const bounds = map.getBounds();
+    const boundsKey = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
+      .map((value) => value.toFixed(4)).join(',');
+    if (boundsKey === lastParcelBounds) return;
+    lastParcelBounds = boundsKey;
+    parcelRequest?.abort();
+    parcelRequest = new AbortController();
+    onCadastreStatus?.('loading');
+    try {
+      const data = await fetchParcels(bounds, parcelRequest.signal);
+      map.getSource('yvy-cadastral')?.setData(data);
+      onCadastreStatus?.(data.features?.length ? 'connected' : 'empty');
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        lastParcelBounds = '';
+        onCadastreStatus?.('error');
+      }
+    }
+  }
 
   map.once('style.load', () => {
     const style = map.getStyle();
@@ -58,14 +147,42 @@ export function createCityMap(container, config, onFeature) {
       featureLayers.push(definition.id);
     }
 
+    map.addSource('yvy-cadastral', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+      attribution: 'Dirección General de Inmuebles · Gobierno de Salta',
+    });
+    map.addLayer({
+      id: OVERLAYS.parcels.id, type: 'line', source: 'yvy-cadastral',
+      paint: { 'line-color': '#e5bd83', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.55, 17, 1.25], 'line-opacity': 0.82 },
+      layout: { visibility: 'visible' }, minzoom: 13,
+    });
+    available.add('parcels');
+    featureLayers.push(OVERLAYS.parcels.id);
+    parcelSourceReady = true;
+    refreshParcels();
+    map.on('moveend', () => {
+      window.clearTimeout(parcelTimer);
+      parcelTimer = window.setTimeout(refreshParcels, 250);
+    });
+
     map.on('click', (event) => {
       const hits = map.queryRenderedFeatures(event.point, { layers: featureLayers.filter((id) => map.getLayer(id)) });
       const feature = hits[0];
       if (!feature) return;
       const props = feature.properties || {};
+      if (feature.layer.id === OVERLAYS.parcels.id) {
+        onFeature?.({
+          title: 'Parcela catastral urbana',
+          details: cadastralDetails(props),
+          coordinates: event.lngLat,
+          sourceLabel: 'Catastro provincial · Dirección General de Inmuebles',
+        });
+        return;
+      }
       const title = props.name || props['name:es'] || props.class || props.type || 'Elemento urbano';
       const details = Object.entries(props).filter(([key, value]) => value !== null && value !== '' && !['name', 'name:es'].includes(key)).slice(0, 5);
-      onFeature?.({ title: String(title), details, coordinates: event.lngLat });
+      onFeature?.({ title: String(title), details, coordinates: event.lngLat, sourceLabel: 'Cartografía base · OpenStreetMap' });
     });
     map.on('mousemove', (event) => {
       const hits = map.queryRenderedFeatures(event.point, { layers: featureLayers.filter((id) => map.getLayer(id)) });
