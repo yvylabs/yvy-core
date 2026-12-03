@@ -93,7 +93,11 @@ export function createCityMap(container, config, onFeature, onCadastreStatus) {
   async function refreshParcels() {
     if (!parcelSourceReady || !map.getSource('yvy-cadastral')) return;
     if (map.getZoom() < 13) {
-      onCadastreStatus?.('idle');
+      parcelRequest?.abort();
+      parcelRequest = null;
+      lastParcelBounds = '';
+      map.getSource('yvy-cadastral')?.setData({ type: 'FeatureCollection', features: [] });
+      onCadastreStatus?.('zoom');
       return;
     }
     const bounds = map.getBounds();
@@ -111,6 +115,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus) {
     } catch (error) {
       if (error.name !== 'AbortError') {
         lastParcelBounds = '';
+        map.getSource('yvy-cadastral')?.setData({ type: 'FeatureCollection', features: [] });
         onCadastreStatus?.('error');
       }
     }
