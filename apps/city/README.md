@@ -29,6 +29,7 @@ npm run preview
 **Objetivo operativo: mantener el producto en servicios gratuitos y reducir dependencias.** No se usa R2, Worker, base de datos, servidor de tiles ni backend propio para servir edificios.
 
 - El PMTiles regional de Overture se genera en GitHub Actions y se copia a `apps/city/public/data/cerrillos-buildings.pmtiles`.
+- La capa GHSL 2018 se recorta del tile oficial JRC y se publica como PNG RGBA estático (`cerrillos-ghsl-built-2018.png`) con manifiesto de procedencia; no se conserva el GeoTIFF global.
 - El archivo se sirve como asset estático desde el mismo origen de Yvy City: `/data/cerrillos-buildings.pmtiles`.
 - El cliente PMTiles realiza lecturas parciales HTTP Range. Al ser same-origin no requiere CORS.
 - El workflow rechaza el archivo si supera 25 MiB, para mantener compatibilidad con el límite por asset del hosting estático gratuito.
