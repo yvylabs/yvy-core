@@ -22,7 +22,15 @@ const map = createCityMap('map', municipality, (feature) => {
     .addTo(map);
 }, (status) => {
   const element = $('#cadastre-status');
-  element.textContent = status === 'connected' ? 'CONECTADO' : status === 'loading' ? 'CONSULTANDO' : status === 'empty' ? 'SIN DATOS' : 'NO DISPONIBLE';
+  const labels = {
+    connected: 'CONECTADO',
+    loading: 'CONSULTANDO',
+    empty: 'SIN PARCELAS',
+    zoom: 'ACERCAR · Z13+',
+    error: 'NO DISPONIBLE',
+    idle: 'SIN CONSULTA',
+  };
+  element.textContent = labels[status] || 'NO DISPONIBLE';
   element.classList.toggle('pending', status !== 'connected');
 });
 
