@@ -81,7 +81,7 @@ Fuentes oficiales:
 - GHS-BUILT-H: https://human-settlement.emergency.copernicus.eu/download.php?ds=builtH
 - Catálogo JRC / documentación técnica: https://human-settlement.emergency.copernicus.eu/documents/GHSL_Data_Package_2023.pdf
 
-**Pipeline requerido antes de activar la capa:** identificar tile que contiene Cerrillos; descargar GeoTIFF oficial; validar CRS, tamaño de pixel, NoData y rango; recortar con geometría de estudio validada; generar una representación regional optimizada y estática; comparar visualmente con edificios OSM; documentar fecha, escala, método y atribución. Mantener el resultado dentro de los límites del hosting estático gratuito; si no cabe, reducir resolución/ámbito o dejar la capa fuera. No incorporar R2, Workers ni un servidor raster para resolverlo.
+**Pipeline regional:** descargar sólo el tile oficial E2018 10 m que intersecta el ámbito técnico de Cerrillos; validar CRS, tipo, NoData y rango; recortar y reproyectar a EPSG:4326; aplicar una rampa de color transparente y exportar PNG RGBA. El resultado se sirve como `image` source de MapLibre desde el mismo origen, con control de visibilidad apagado por defecto. Se incorpora al repositorio sólo si pesa ≤25 MiB; el GeoTIFF original nunca se versiona. El recorte actual usa un bbox técnico y no representa el límite municipal ni el ejido. No requiere COG server, PMTiles raster, R2, Worker ni backend.
 
 ## 5. Contratos de datos por capa
 
