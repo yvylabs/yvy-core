@@ -68,7 +68,7 @@ function cadastralDetails(properties, fieldLabels = {}) {
     .map(([key, label]) => [label, properties[key]]);
 }
 
-export function createCityMap(container, config, onFeature, onCadastreStatus, onPowerStatus) {
+export function createCityMap(container, config, onFeature, onCadastreStatus, onPowerStatus, onBaseStatus) {
   const map = new maplibregl.Map({
     container, style: STYLE_URL, center: config.center, zoom: config.zoom,
     pitch: config.pitch, bearing: config.bearing, minZoom: config.minZoom,
@@ -154,7 +154,13 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     }
   }
 
+  let styleReady = false;
+  map.on('error', () => {
+    if (!styleReady) onBaseStatus?.('error');
+  });
   map.once('style.load', () => {
+    styleReady = true;
+    onBaseStatus?.('connected');
     const style = map.getStyle();
     const specs = [
       {
