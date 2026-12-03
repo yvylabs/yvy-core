@@ -38,9 +38,12 @@ Para sumar un municipio:
 
 ## Estado actual
 
-Incluye mapa MapLibre, navegación, vista inclinada, extrusión 3D sólo cuando la cartografía declara una altura y consulta de observaciones meteorológicas de estaciones oficiales del SMN. El módulo meteorológico muestra la estación más cercana y su distancia a la ciudad; no interpola el dato ni lo presenta como medición en Cerrillos. Todavía no incluye datos municipales propios, movilidad en tiempo real ni sensores urbanos. No se simulan esos datos.
+Incluye mapa MapLibre, navegación, vista inclinada, extrusión 3D sólo con alturas explícitas de OpenStreetMap/OpenFreeMap, parcelas urbanas consultadas dinámicamente al catastro provincial de Salta y observaciones meteorológicas oficiales del SMN. La consulta de infraestructura eléctrica OSM es opt-in, cacheada en el navegador y sólo orientativa; el endpoint público no es infraestructura de producción ni informa cortes o estado operativo. El módulo meteorológico muestra la estación más cercana y su distancia; no interpola el dato ni lo presenta como medición puntual en Cerrillos. No se simulan datos municipales, movilidad ni sensores.
 
 ## Fuentes y atribución
 
 - Cartografía base: OpenFreeMap / OpenStreetMap contributors. La atribución de OSM se conserva en pantalla.
-- Observaciones meteorológicas: Servicio Meteorológico Nacional (SMN), endpoint público `/map_items/weather`. Los datos abiertos del SMN se publican bajo CC BY 2.5 Argentina; ver `docs/FUENTES.md`.
+- Observaciones meteorológicas: Servicio Meteorológico Nacional (SMN), endpoint público `/map_items/weather`. Los datos abiertos del SMN se publican bajo CC BY 2.5 Argentina.
+- Parcelas: servicio catastral provincial de Salta, consulta dinámica sin redistribución; autorización comercial pendiente.
+- Infraestructura eléctrica cartografiada: OpenStreetMap vía Overpass regional sudamericano; activación manual, caché local y limitaciones de servicio público. No usar el endpoint compartido para producción comercial.
+- Registro de procedencia, cobertura, licencias y limitaciones: `docs/FUENTES.md`.
