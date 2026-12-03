@@ -1,0 +1,8 @@
+name = "yvy-city-tiles"
+main = "src/index.js"
+compatibility_date = "2026-12-03"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "CITY_TILES"
+bucket_name = "yvy-data"
