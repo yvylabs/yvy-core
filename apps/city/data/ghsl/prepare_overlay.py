@@ -8,14 +8,12 @@ import json
 import subprocess
 from pathlib import Path
 
-BBOX = [-65.54, -24.95, -65.43, -24.86]  # technical study extent; not a legal boundary
-PRODUCT = "GHS-BUILT-S R2023A"
-SOURCE_TILE = "GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10_V1_0_R13_C12.zip"
-SOURCE_URL = (
-    "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/"
-    "GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10/"
-    "V1-0/tiles/" + SOURCE_TILE
-)
+CONFIG_PATH = Path(__file__).with_name("config.json")
+CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+BBOX = CONFIG["bbox_wgs84"]  # technical study extent; not a legal boundary
+PRODUCT = CONFIG["product"]
+SOURCE_TILE = CONFIG["source_tile"]
+SOURCE_URL = CONFIG["source_directory"] + SOURCE_TILE
 
 
 def run(args: list[str], *, capture: bool = False) -> str:
@@ -118,13 +116,13 @@ def main() -> None:
     digest = hashlib.sha256(args.output.read_bytes()).hexdigest()
     manifest = {
         "dataset": PRODUCT,
-        "release": "R2023A",
-        "epoch": 2018,
-        "resolution_m": 10,
-        "variable": "BUFRAC",
+        "release": CONFIG["release"],
+        "epoch": CONFIG["epoch"],
+        "resolution_m": CONFIG["resolution_m"],
+        "variable": CONFIG["variable"],
         "value_range": [0, 100],
-        "nodata": 255,
-        "source_crs": "ESRI:54009",
+        "nodata": CONFIG["nodata"],
+        "source_crs": CONFIG["source_crs"],
         "display_crs": "EPSG:4326 image overlay",
         "source_tile": SOURCE_TILE,
         "source_url": SOURCE_URL,
