@@ -32,6 +32,17 @@ const map = createCityMap('map', municipality, (feature) => {
   };
   element.textContent = labels[status] || 'NO DISPONIBLE';
   element.classList.toggle('pending', status !== 'connected');
+}, (status) => {
+  const element = $('#power-status');
+  const labels = {
+    connected: 'CONECTADO',
+    loading: 'CONSULTANDO',
+    empty: 'SIN ELEMENTOS',
+    zoom: 'ACERCAR · Z12+',
+    error: 'NO DISPONIBLE',
+  };
+  element.textContent = labels[status] || 'NO DISPONIBLE';
+  element.classList.toggle('pending', status !== 'connected');
 });
 
 $('#zoom-in').addEventListener('click', () => map.zoomIn({ duration: 250 }));
@@ -39,7 +50,7 @@ $('#zoom-out').addEventListener('click', () => map.zoomOut({ duration: 250 }));
 $('#north-reset').addEventListener('click', () => map.easeTo({ bearing: 0, pitch: municipality.pitch, duration: 500 }));
 $('#view-reset').addEventListener('click', () => map.flyTo({ center: municipality.center, zoom: municipality.zoom, pitch: municipality.pitch, bearing: municipality.bearing, duration: 900 }));
 
-for (const [key, selector] of [['parcels', '#parcels-toggle'], ['buildings', '#buildings-toggle'], ['parks', '#parks-toggle'], ['water', '#water-toggle'], ['rail', '#rail-toggle']]) {
+for (const [key, selector] of [['parcels', '#parcels-toggle'], ['buildings', '#buildings-toggle'], ['parks', '#parks-toggle'], ['water', '#water-toggle'], ['rail', '#rail-toggle'], ['power', '#power-toggle']]) {
   const input = $(selector);
   input.addEventListener('change', () => map.setOverlayVisible(key, input.checked));
   map.once('load', () => {
