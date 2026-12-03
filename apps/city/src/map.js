@@ -1,12 +1,20 @@
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { fetchPowerInfrastructure } from './data/power.js';
+import { Protocol } from 'pmtiles';
+import { getOvertureTilesetUrl } from './data/overture.js';
+
+const OVERTURE_URL = getOvertureTilesetUrl(import.meta.env?.VITE_OVERTURE_BUILDINGS_URL);
+if (OVERTURE_URL) {
+  const pmtilesProtocol = new Protocol();
+  maplibregl.addProtocol('pmtiles', pmtilesProtocol.tile);
+}
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const OVERLAYS = {
   parcels: { id: 'yvy-cadastral-parcels' },
   power: { ids: ['yvy-power-areas', 'yvy-power-lines', 'yvy-power-points'] },
-  buildings: { id: 'yvy-buildings-3d', ids: ['yvy-buildings-3d', 'yvy-buildings-3d-estimated'], sourceLayer: 'building', type: 'fill-extrusion' },
+  buildings: { id: 'yvy-buildings-3d', ids: ['yvy-buildings-3d', 'yvy-buildings-3d-estimated', 'yvy-overture-buildings'], sourceLayer: 'building', type: 'fill-extrusion' },
   parks: { id: 'yvy-parks', sourceLayer: 'park', type: 'fill' },
   water: { id: 'yvy-water', sourceLayer: 'water', type: 'fill' },
   rail: { id: 'yvy-rail', sourceLayer: 'transportation', type: 'line' },
@@ -155,13 +163,46 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
   }
 
   let styleReady = false;
-  map.on('error', () => {
+  map.on('error', (event) => {
     if (!styleReady) onBaseStatus?.('error');
+    if (event.sourceId === 'yvy-overture-buildings') onOvertureStatus?.('error');
+  });
+  map.on('sourcedata', (event) => {
+    if (event.sourceId === 'yvy-overture-buildings' && event.isSourceLoaded) onOvertureStatus?.('connected');
   });
   map.once('style.load', () => {
     styleReady = true;
     onBaseStatus?.('connected');
     const style = map.getStyle();
+    if (OVERTURE_URL) {
+      map.addSource('yvy-overture-buildings', {
+        type: 'vector',
+        url: 'pmtiles://' + OVERTURE_URL,
+        attribution: '© Overture Maps Foundation; includes OpenStreetMap contributors',
+      });
+      const firstSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
+      map.addLayer({
+        id: OVERLAYS.buildings.ids[2],
+        type: 'fill-extrusion',
+        source: 'yvy-overture-buildings',
+        'source-layer': 'building',
+        minzoom: 14,
+        filter: ['==', ['geometry-type'], 'Polygon'],
+        paint: {
+          'fill-extrusion-color': ['case', ['>', ['to-number', ['get', 'height'], 0], 0], '#a8b9b4', ['>', ['to-number', ['get', 'num_floors'], 0], 0], '#82969a', '#68777d'],
+          'fill-extrusion-height': ['min', 80, ['case', ['>', ['to-number', ['get', 'height'], 0], 0], ['to-number', ['get', 'height'], 0], ['>', ['to-number', ['get', 'num_floors'], 0], 0], ['*', 3.2, ['to-number', ['get', 'num_floors'], 1]], 3.2]],
+          'fill-extrusion-base': ['to-number', ['get', 'min_height'], 0],
+          'fill-extrusion-opacity': 0.82,
+          'fill-extrusion-vertical-gradient': true,
+        },
+        layout: { visibility: 'visible' },
+      }, firstSymbol?.id);
+      available.add('buildings');
+      featureLayers.push(OVERLAYS.buildings.ids[2]);
+      onOvertureStatus?.('configured');
+    } else {
+      onOvertureStatus?.('unconfigured');
+    }
     const specs = [
       {
         key: 'buildings', paint: {
@@ -177,6 +218,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     ];
     for (const spec of specs) {
       const definition = OVERLAYS[spec.key];
+      if (spec.key === 'buildings' && OVERTURE_URL) continue;
       if (spec.key === 'buildings') {
         const existingExtrusion = (style.layers || []).find((layer) =>
           layer.type === 'fill-extrusion' && layer['source-layer'] === definition.sourceLayer && layer.source
@@ -207,7 +249,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     // layer or the application had to create the primary height-aware layer.
     const buildingDefinition = OVERLAYS.buildings;
     const buildingSource = findLayerSource(style, buildingDefinition.sourceLayer);
-    if (buildingSource && !map.getLayer(buildingDefinition.ids[1])) {
+    if (buildingSource && !OVERTURE_URL && !map.getLayer(buildingDefinition.ids[1])) {
       const firstSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
       map.addLayer({
         id: buildingDefinition.ids[1], type: 'fill-extrusion',
@@ -301,6 +343,22 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
           coordinates: event.lngLat,
           sourceLabel: config.cadastre?.sourceLabel || 'Catastro provincial',
         });
+        return;
+      }
+      if (feature.layer.id === OVERLAYS.buildings.ids[2]) {
+        const height = Number(props.height);
+        const floors = Number(props.num_floors);
+        const hasHeight = Number.isFinite(height) && height > 0;
+        const hasFloors = Number.isFinite(floors) && floors > 0;
+        const verticalEvidence = hasHeight ? 'Altura de fuente: ' + height + ' m' : hasFloors ? 'Estimación: ' + floors + ' niveles × 3,2 m' : 'Volumen ilustrativo: 3,2 m';
+        const details = [
+          ['Fuente', 'Overture Maps Buildings'],
+          ['Altura representada', verticalEvidence],
+          ['Niveles informados', hasFloors ? floors : 'No informado'],
+          ['Altura base', props.min_height ?? 'No informada'],
+        ];
+        const title = props.name || props['name:es'] || 'Edificio · Overture';
+        onFeature?.({ title: String(title), details, coordinates: event.lngLat, sourceLabel: hasHeight ? 'Overture Maps · atributo vertical de fuente' : 'Overture Maps · volumetría estimada/ilustrativa' });
         return;
       }
       if (feature.layer.id === OVERLAYS.buildings.ids[0] || feature.layer.id === OVERLAYS.buildings.ids[1]) {
