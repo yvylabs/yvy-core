@@ -4,19 +4,22 @@ Aplicación municipal 3D independiente dentro del monorepo Yvy Core. No reemplaz
 
 ## Desarrollo
 
-Requiere Node.js 22.
+Requiere Node.js 22 y las dependencias del monorepo instaladas con `pnpm install --frozen-lockfile` desde la raíz.
+
+Desde la raíz del repositorio:
 
 ```bash
-npm install
-npm run dev
+pnpm exec vite --config apps/city/vite.config.js apps/city
 ```
 
 ## Validación
 
+Desde la raíz del repositorio:
+
 ```bash
-npm test
-npm run build
-npm run preview
+node --test apps/city/tests
+pnpm exec vite build --config apps/city/vite.config.js apps/city
+pnpm exec vite preview --config apps/city/vite.config.js --outDir apps/city/dist
 ```
 
 ## Arquitectura
