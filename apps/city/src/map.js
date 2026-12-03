@@ -175,6 +175,13 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     onBaseStatus?.('connected');
     const style = map.getStyle();
     if (OVERTURE_URL) {
+      const nativeBuildingLayers = (style.layers || []).filter((layer) =>
+        layer.type === 'fill-extrusion' && layer['source-layer'] === 'building' && layer.source
+      );
+      for (const layer of nativeBuildingLayers) {
+        map.setLayoutProperty(layer.id, 'visibility', 'none');
+        if (!OVERLAYS.buildings.ids.includes(layer.id)) OVERLAYS.buildings.ids.push(layer.id);
+      }
       map.addSource('yvy-overture-buildings', {
         type: 'vector',
         url: 'pmtiles://' + OVERTURE_URL,
