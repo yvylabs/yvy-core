@@ -34,13 +34,17 @@ jobs:
       - name: Download only the source tile intersecting Cerrillos
         run: |
           mkdir -p build/ghsl/source
-          python - <<'PY' >> "$GITHUB_ENV"
+          mapfile -t ghsl_source < <(python - <<'PY'
           import sys
           sys.path.insert(0, "apps/city/data/ghsl")
           from prepare_overlay import SOURCE_URL, SOURCE_TILE
-          print(f"GHSL_SOURCE_URL={SOURCE_URL}")
-          print(f"GHSL_SOURCE_TILE={SOURCE_TILE}")
+          print(SOURCE_URL)
+          print(SOURCE_TILE)
           PY
+          )
+          GHSL_SOURCE_URL="${ghsl_source[0]}"
+          GHSL_SOURCE_TILE="${ghsl_source[1]}"
+          test -n "$GHSL_SOURCE_URL" && test -n "$GHSL_SOURCE_TILE"
           curl --fail --location --retry 3 --retry-delay 2 "$GHSL_SOURCE_URL" \
             --output "build/ghsl/source/$GHSL_SOURCE_TILE"
           unzip -q "build/ghsl/source/$GHSL_SOURCE_TILE" -d build/ghsl/source/extracted
