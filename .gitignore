@@ -1,38 +1,11 @@
-# Dependencias
 node_modules/
-
-# Build & Caché
 dist/
-build/
 .vite/
-
-# Entorno y Secretos
 .env
 .env.*
 !.env.example
 .dev.vars
-
-# Logs y Cobertura
 *.log
-logs/
-coverage/
-
-# Raw pesado — input/output crudo, no va al repo (R2 cuando exista)
-public/data/catastro.pmtiles
-public/data.zip
-# Ledger de identidad: derivado determinista del registry + excepciones,
-# se regenera en cada build (el manifest publica su hash).
-public/data/ids.json
-# Reporte de la receta: evidencia de la última corrida, se regenera.
-public/data/receta.json
-data/registry.7z
-data/registry/*.zip
-# Backups locales del pipeline (nunca al repo)
-02_backup/
-*.gpkg
-__pycache__/
-
-# Sistema Operativo y Editores
 .DS_Store
 Thumbs.db
 .idea/

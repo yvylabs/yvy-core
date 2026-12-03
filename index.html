@@ -1,233 +1,88 @@
-<!DOCTYPE html>
-<html lang="es" data-dock="oculto">
-<head>
-  <!-- Yvy Core es un informe: tema claro fijo. El mapa sigue siendo widget dark (R7). -->
-  <script>document.documentElement.setAttribute('data-theme','light');</script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Yvy Core | Infraestructura de Datos</title>
-  <meta name="description" content="Yvy Core: infraestructura de datos territoriales con linaje auditable. Dossier por entidad (Censo 2022 · IGN · DGI Salta · Minería): cada cifra con su fuente, su fecha de corte y salida en Markdown/JSON-LD. Acceso abierto, en tu navegador." />
-  <meta name="theme-color" content="#0B0E14" />
-  <link rel="manifest" href="./manifest.webmanifest" />
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1015" />
+    <meta name="description" content="Experiencia urbana 3D de Cerrillos, Salta. Desarrollada por Yvy Labs." />
+    <title>Cerrillos — Yvy City</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Yvy City inicio">
+          <span class="brand-mark">Y</span>
+          <span class="brand-name">YVY <b>CITY</b></span>
+        </a>
+        <div class="topbar-location">
+          <span class="live-dot"></span>
+          <span id="municipality-label">CERRILLOS · SALTA</span>
+        </div>
+        <div class="topbar-meta">PLATAFORMA URBANA</div>
+      </header>
 
-  <!-- Open Graph / Twitter -->
-  <meta property="og:title" content="Yvy Core" />
-  <meta property="og:description" content="Infraestructura de datos territoriales con linaje auditable. Dossier por entidad (Censo 2022, IGN, DGI Salta): cada cifra con su fuente y su fecha de corte. En el navegador, sin login, gratis." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://explorer.yvylabs.com" />
-  <meta property="og:site_name" content="Yvy Core" />
-  <meta property="og:locale" content="es_AR" />
-  <!-- Imagen OG (R9): generada con la geometría real del grafo (24 provincias
-       + 541 deptos del Censo 2022) — el preview de un link compartido ES
-       el producto, no un logo suelto. -->
-  <meta property="og:image" content="https://explorer.yvylabs.com/assets/og-yvy.jpg" />
-  <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Yvy Core: grafo de las 24 provincias y 529 departamentos de Argentina" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://explorer.yvylabs.com/assets/og-yvy.jpg" />
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Yvy Core",
-    "applicationCategory": "DataCatalog",
-    "operatingSystem": "Web Browser",
-    "description": "Yvy Core: infraestructura de datos territoriales con linaje auditable. Dossier por entidad (Censo 2022 · IGN · DGI Salta · Minería): cada cifra con su fuente, su fecha de corte y salida en Markdown/JSON-LD. Acceso abierto, en tu navegador.",
-    "author": {
-      "@type": "Organization",
-      "name": "Yvy Labs",
-      "email": "yvylabs@proton.me"
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
-  }
-  </script>
-
-  <link rel="icon" type="image/png" href="./assets/yvy_logo.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./src/css/main.css" />
-</head>
-<body>
-
-  <!-- ============================================================ -->
-  <!-- TOPBAR -->
-  <!-- ============================================================ -->
-  <header class="topbar" id="topbar">
-    <a href="./" class="topbar__brand" aria-label="Yvy Core — Volver al inicio">
-      <img src="./assets/yvy_logo.png" alt="" class="topbar__logo" />
-      <span class="topbar__brand-text">
-        <span class="topbar__name">Yvy Core</span>
-        <span class="topbar__tagline">Infraestructura de datos</span>
-      </span>
-    </a>
-
-    <div class="topbar__right">
-      <a class="topbar__labs" href="https://yvylabs.com" target="_blank" rel="noopener" aria-label="Yvy Labs — versión marca blanca">Labs <span class="topbar__labs-beta">Beta</span> →</a>
-      <span class="topbar__fps" id="topbar-fps" title="Cuadros por segundo" hidden></span>
-    </div>
-  </header>
-
-  <!-- ============================================================ -->
-  <!-- LAYOUT FLEX: dossier (55%, con el mapa incrustado arriba) +   -->
-  <!-- panel Grafo (45%). El mapa es el render secundario del dossier -->
-  <!-- ============================================================ -->
-  <div class="layout">
-    <aside class="dock" id="dock" data-vista="inicio">
-      <!-- MAPA INCRUSTADO: tira superior del dossier (oculto → lleno) -->
-      <main class="mapa-col mapa-col--incrustado" id="mapa-col">
-        <div id="map" class="map"></div>
-
-        <!-- TOOLBAR (vive DENTRO de la columna del mapa: se corre solo) -->
-        <nav class="toolbar toolbar--left" id="toolbar-left" aria-label="Barra de navegación">
-          <button class="toolbar-btn" id="btn-buscar" aria-expanded="false" aria-label="Buscar jurisdicción" data-tooltip="Buscar jurisdicción">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
-          </button>
-
-          <button class="toolbar-btn" id="btn-ficha" aria-expanded="false" aria-label="Dossier de la jurisdicción" data-tooltip="Dossier del objeto">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6" stroke-linecap="round"/></svg>
-          </button>
-
-          <button class="toolbar-btn" id="btn-zoom-in" aria-label="Acercar" data-tooltip="Acercar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
-          <button class="toolbar-btn" id="btn-zoom-out" aria-label="Alejar" data-tooltip="Alejar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
-          <button class="toolbar-btn" id="btn-location" aria-label="Mi ubicación" data-tooltip="Mi ubicación">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 22c-5.523 0-10-4.477-10-10S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
-          </button>
-          <button class="toolbar-btn" id="btn-mapa-full" aria-expanded="false" aria-label="Expandir mapa" data-tooltip="Expandir mapa (⤢)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-          </button>
-        </nav>
-
-        <button class="mapa-col__cerrar" id="btn-mapa-cerrar" aria-label="Colapsar mapa, volver al dossier" hidden>✕</button>
-      </main>
-
-      <!-- Vista DOSSIER (jurisdicción elegida) -->
-      <section class="floating-panel" id="panel-explorador" hidden aria-label="Dossier de la jurisdicción">
-        <header class="floating-panel__head" id="explorer-head-inspect">
-          <div class="explorer-inspect-title">
-            <span class="explorer-inspect-title__label">Dossier</span>
-            <span class="explorer-inspect-title__id" id="explorer-inspect-id">—</span>
+      <main class="workspace">
+        <aside class="sidebar">
+          <div class="sidebar-heading">
+            <div class="eyebrow">EXPLORADOR URBANO</div>
+            <h1 id="city-title">Cerrillos</h1>
+            <p id="city-subtitle">Salta, Argentina</p>
           </div>
-          <button class="floating-panel__close" data-close aria-label="Cerrar, volver al inicio">✕</button>
-        </header>
-        <div class="floating-panel__body explorer-detalle" id="explorer-detalle">
-          <div id="objeto-info"></div>
-        </div>
-      </section>
-    </aside>
 
-    <!-- PANEL GRAFO: la lente por defecto del territorio (R2 lo dibuja) -->
-    <section class="panel-grafo" id="panel-grafo" aria-label="Grafo del territorio">
-      <header class="panel-grafo__top">
-        <span class="panel-grafo__label">GRAFO DEL TERRITORIO</span>
-        <nav class="panel-grafo__bc" id="panel-grafo-bc" aria-label="Jerarquía del grafo" aria-live="polite"></nav>
-      </header>
-      <div class="panel-grafo__body" id="panel-grafo-body"></div>
-      <!-- Leyenda (R12): el grafo se explica solo — el tamaño del nodo es
-           población real (Censo 2022), la línea es un lindero real. Los
-           departamentos no viven acá: aparecen al abrir una provincia. -->
-      <div class="panel-grafo__leyenda" aria-hidden="true">
-        <span class="gp-key"><i class="gp-key__dot"></i>tamaño = población</span>
-        <span class="gp-key"><i class="gp-key__line gp-key__line--lindero"></i>lindero</span>
-        <span class="gp-key"><i class="gp-key__line gp-key__line--cerca"></i>cerca_de</span>
-        <span class="gp-key"><i class="gp-key__line gp-key__line--regula"></i>regula</span>
-      </div>
-    </section>
+          <section class="panel-section">
+            <div class="section-title">VISTA</div>
+            <button class="action-row" id="view-3d" type="button" aria-pressed="true">
+              <span class="action-icon">◇</span>
+              <span><strong>Ciudad 3D</strong><small>Edificios y perspectiva</small></span>
+              <span class="action-state" id="view-state">ON</span>
+            </button>
+            <button class="action-row" id="view-reset" type="button">
+              <span class="action-icon">◎</span>
+              <span><strong>Restablecer vista</strong><small>Encuadre inicial</small></span>
+              <span class="action-chevron">↗</span>
+            </button>
+          </section>
 
-  </div>
+          <section class="panel-section">
+            <div class="section-title">CAPAS</div>
+            <div class="layer-row">
+              <span class="layer-symbol buildings"></span>
+              <span class="layer-copy"><strong>Edificios</strong><small>Base cartográfica</small></span>
+              <label class="switch">
+                <input id="buildings-toggle" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </section>
 
-    <!-- Linaje: árbol jerárquico con sangría (reemplaza al force graph) -->
-    <section class="panel-linaje" id="panel-linaje" aria-label="Linaje de la entidad">
-      <header class="panel-modelo__top"><span class="panel-grafo__label">LINAJE DEL TERRITORIO</span></header>
-      <div class="panel-linaje__body" id="linaje-body"></div>
-    </section>
+          <div class="sidebar-note">
+            <span class="note-mark">i</span>
+            <p>La cartografía base no representa datos oficiales del municipio. Las capas municipales se incorporarán con fuente y fecha de actualización.</p>
+          </div>
+          <div class="sidebar-bottom">
+            <span>YVY LABS</span>
+            <span>PREVIEW 0.1</span>
+          </div>
+        </aside>
 
-    <!-- MODELO: explorador de la ontología publicada (se mueve al drawer) -->
-    <section class="panel-modelo" id="panel-modelo" aria-label="Modelo de datos">
-      <header class="panel-modelo__top"><span class="panel-grafo__label">MODELO DE DATOS</span></header>
-      <div class="panel-modelo__body" id="modelo-body"></div>
-    </section>
-
-  <!-- DRAWER ÚNICO: Linaje (grafo) + Mapa. El panel fijo desaparece;
-       los dos viven acá y se abren desde la cabecera del dossier. -->
-  <div class="drawer" id="drawer" hidden>
-    <div class="drawer__scrim" data-drawer-close></div>
-    <section class="drawer__panel" role="dialog" aria-modal="true" aria-label="Linaje y mapa">
-      <header class="drawer__head">
-        <nav class="drawer__tabs" aria-label="Vistas del drawer">
-          <button type="button" data-drawer-tab="linaje" aria-pressed="true">Linaje</button>
-          <button type="button" data-drawer-tab="mapa" aria-pressed="false">Mapa</button>
-          <button type="button" data-drawer-tab="modelo" aria-pressed="false">Esquema</button>
-        </nav>
-        <button class="drawer__close" type="button" data-drawer-close aria-label="Cerrar panel">✕</button>
-      </header>
-      <div class="drawer__slot" id="drawer-slot"></div>
-    </section>
-  </div>
-
-  <!-- PORTADA / COMMAND (R13): una pantalla, una acción. Vive fuera del
-       layout para cubrir el viewport completo; el mapa y el grafo quedan
-       detrás como textura. Sin métricas ni jerga de dev en la portada. -->
-  <section class="welcome" id="welcome" hidden aria-label="Consulta">
-    <div class="welcome__scrim" aria-hidden="true"></div>
-
-    <header class="welcome__top">
-      <div class="welcome__brand">
-        <svg class="welcome__logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20.66 7v10L12 22 3.34 17V7Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        <span class="welcome__brand-name">Yvy Core</span>
-        <span class="welcome__brand-tag">· Infraestructura de datos</span>
-      </div>
-      <a class="welcome__labs" href="https://yvylabs.com" target="_blank" rel="noopener">Labs <span>(Beta)</span> →</a>
-    </header>
-
-    <div class="welcome__panel">
-      <header class="welcome__head">
-        <h1 class="welcome__title">Evidencia para decidir.</h1>
-        <p class="welcome__sub">Conectamos datos, documentos y normativas en un solo lugar. Información con trazabilidad, sin alucinaciones.</p>
-      </header>
-
-      <div class="welcome__search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
-        <input type="search" id="welcome-input" class="welcome__input" placeholder="Buscar provincia, departamento, municipio o dato..." autocomplete="off" spellcheck="false" maxlength="80" aria-label="Buscar lugar o dato" />
-        <span class="welcome__hint" id="welcome-hint"></span>
-        <kbd class="welcome__kbd" aria-hidden="true">Ctrl K</kbd>
-        <button class="welcome__go" id="welcome-go" type="button" aria-label="Abrir el primer resultado">↵</button>
-      </div>
-
-      <div class="welcome__results" id="welcome-results" hidden></div>
-
-      <footer class="welcome__foot">
-        <div class="welcome__suggestions" id="welcome-suggestions"></div>
-        <div class="welcome__fuentes" id="welcome-fuentes"></div>
-        <div class="welcome__legal">
-          <span>Acceso abierto</span><span aria-hidden="true">·</span>
-          <span>Sin registro</span><span aria-hidden="true">·</span>
-          <span>Trazabilidad</span>
-          <span class="welcome__meta" id="welcome-meta"></span>
-        </div>
-      </footer>
+        <section class="map-stage" aria-label="Mapa 3D de Cerrillos">
+          <div id="map"></div>
+          <div class="map-top-left">
+            <span class="map-context">ÁREA URBANA</span>
+            <span class="map-divider"></span>
+            <span class="map-context muted">VISTA EXPLORABLE</span>
+          </div>
+          <div class="map-controls">
+            <button id="zoom-in" type="button" aria-label="Acercar">+</button>
+            <button id="zoom-out" type="button" aria-label="Alejar">−</button>
+            <span class="control-divider"></span>
+            <button id="north-reset" type="button" aria-label="Orientar al norte">N</button>
+          </div>
+          <div class="map-attribution">© OpenStreetMap contributors · OpenFreeMap</div>
+        </section>
+      </main>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
-  </section>
-
-  <!-- ============================================================ -->
-  <!-- BARRA DE PRODUCTO (objeto activo) -->
-  <!-- ============================================================ -->
-  <footer class="status-bar" id="status-bar">
-    <span class="status-bar__item status-bar__item--objeto"><span class="status-bar__v" id="st-objeto" aria-live="polite">Ninguna jurisdicción seleccionada</span></span>
-    <span class="status-bar__item status-bar__item--right">Acceso abierto · Sin registro · Fuente oficial</span>
-  </footer>
-
-  <!-- Cloudflare Web Analytics: visitantes únicos (privado, sin cookies).
-       Pegar el token del dashboard; sin token no mide (no rompe nada). -->
-  <!-- <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-token="REEMPLAZAR-token-de-WebAnalytics"></script> -->
-  <script type="module" src="./src/js/main.js"></script></body>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
