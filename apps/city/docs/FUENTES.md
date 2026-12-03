@@ -11,6 +11,15 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Atribución visible:** © OpenStreetMap contributors · OpenFreeMap.
 - **Límite:** la existencia de un objeto en OSM no acredita que sea un registro oficial municipal.
 
+## Volumetría de edificios — OpenFreeMap / OpenMapTiles
+
+- **Fuente:** teselas vectoriales de OpenFreeMap, esquema de edificios OpenMapTiles y geometrías OSM.
+- **Atributos:** `render_height` y `render_min_height`; OpenMapTiles los describe como alturas aproximadas derivadas de etiquetas de altura y/o cantidad de niveles. No son mediciones topográficas ni certificados catastrales.
+- **Representación:** la aplicación reutiliza la capa de extrusión 3D que ya trae el estilo Liberty cuando está presente. Sólo crea una capa propia como alternativa y excluye objetos marcados `hide_3d`, evitando duplicar edificios.
+- **Límite:** la cobertura y precisión dependen del mapeo OSM y del proceso de vectorización. La ausencia de extrusión no implica ausencia de edificio.
+- **Referencia de esquema:** https://openmaptiles.org/docs/schema/#building
+- **Estado:** capa disponible según datos y atributos de las teselas; no equivale a un relevamiento municipal de alturas.
+
 ## Infraestructura eléctrica cartografiada — OpenStreetMap
 
 - **Consulta:** Overpass API, endpoint `https://ovp.dresel.systems/api-sa/interpreter`.
