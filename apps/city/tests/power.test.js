@@ -85,8 +85,10 @@ test('municipal map opens on the urban center of San José de los Cerrillos', ()
 
 import { getOvertureTilesetUrl } from '../src/data/overture.js';
 
-test('accepts only public HTTPS PMTiles endpoints', () => {
+test('accepts same-origin static PMTiles and public HTTPS endpoints', () => {
+  assert.equal(getOvertureTilesetUrl('/data/cerrillos-buildings.pmtiles'), '/data/cerrillos-buildings.pmtiles');
   assert.equal(getOvertureTilesetUrl('https://data.example.org/cerrillos.pmtiles'), 'https://data.example.org/cerrillos.pmtiles');
+  assert.equal(getOvertureTilesetUrl('//data.example.org/cerrillos.pmtiles'), null);
   assert.equal(getOvertureTilesetUrl(''), null);
   assert.equal(getOvertureTilesetUrl(undefined), null);
   assert.equal(getOvertureTilesetUrl('http://data.example.org/cerrillos.pmtiles'), null);
