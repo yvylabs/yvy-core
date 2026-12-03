@@ -34,7 +34,7 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Pipeline implementado:** `.github/workflows/city-buildings.yml` extrae `building` y `building_part` mediante el cliente oficial Overture para el bbox WGS84 `[-65.54, -24.95, -65.43, -24.86]`; valida geometrías, IDs, atributos verticales y relación de partes con edificio padre; genera PMTiles regionales y publica un artefacto CI. No descarga el planeta completo ni incorpora binarios al repositorio.
 - **Regla 3D:** priorizar `height` y `min_height` cuando estén presentes; después `num_floors` con coeficiente explícito y etiquetado como estimación; usar `building_part` para geometría por partes. Si no hay evidencia vertical, mantener una masa ilustrativa separada.
 - **Fuentes oficiales:** https://docs.overturemaps.org/guides/buildings/ ; https://docs.overturemaps.org/schema/reference/buildings/building/ ; https://docs.overturemaps.org/schema/reference/buildings/building-part/
-- **Estado:** pipeline de extracción/validación/teselado implementado. El primer artefacto debe completar CI y revisión de cobertura antes de conectar los PMTiles al mapa. El artefacto CI no es todavía un servicio de producción.
+- **Estado:** pipeline de extracción/validación/teselado implementado. En el primer recorte probado, el release vigente devolvió huellas `building` pero cero `building_part`; por eso el pipeline omite el PMTiles opcional de partes y deja constancia en el manifiesto. No se deben dibujar partes inexistentes ni tratar su ausencia como edificios sin geometría. El PMTiles de huellas requiere completar CI y revisión de cobertura antes de conectarlo al mapa; el artefacto CI no es todavía un servicio de producción.
 
 ## Infraestructura eléctrica cartografiada — OpenStreetMap
 
