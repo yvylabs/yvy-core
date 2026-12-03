@@ -13,4 +13,12 @@ export const municipality = Object.freeze({
   bearing: -18,
   minZoom: 11,
   maxZoom: 20,
+  cadastre: {
+    endpoint: 'https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer/2/query',
+    where: 'TIPO = 0',
+    minZoom: 13,
+    fields: 'OBJECTID,CATASTRO,LOCALID,SECCION,NRO_MANZANA,LET_MANZANA,NRO_PARCELA,LET_PARCELA,TIPO,FINCA,FECHAMOD,NROPUERTA',
+    attribution: 'Dirección General de Inmuebles · Gobierno de Salta',
+    sourceLabel: 'Catastro provincial · Dirección General de Inmuebles',
+  },
 });
