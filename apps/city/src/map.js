@@ -213,7 +213,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         id: buildingDefinition.ids[1], type: 'fill-extrusion',
         source: buildingSource.source, 'source-layer': buildingSource.sourceLayer,
         minzoom: 14,
-        filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!', ['has', 'render_height']], ['!=', ['get', 'hide_3d'], true]],
+        filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!', ['>', ['to-number', ['get', 'render_height'], 0], 0]], ['!=', ['get', 'hide_3d'], true]],
         paint: {
           'fill-extrusion-color': ['case', ['any', ['has', 'building:levels'], ['has', 'levels']], '#82969a', '#68777d'],
           'fill-extrusion-height': ['min', 60, ['max', 3.2, ['*', 3.2, ['coalesce', ['to-number', ['get', 'building:levels']], ['to-number', ['get', 'levels']], 1]]]],
