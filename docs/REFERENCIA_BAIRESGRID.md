@@ -15,7 +15,7 @@ Referencia funcional: https://bairesgrid.jpdjere.com/
 | Densidad y altura construida | Volumetría agregada derivada de satélite | GHSL-BUILT-H candidato: 100 m, época 2018; no representa edificios individuales |
 | Parques y espacio público | Áreas verdes, senderos, canchas, árboles | Parcial según cobertura OSM |
 | Ferrocarril y transporte | Vías, estaciones y recorridos | Vías OSM si están mapeadas; posición real de servicios no conectada |
-| Energía | Demanda, generación, centrales, subestaciones y líneas | OSM puede aportar infraestructura mapeada; CAMMESA publica contexto del SADI/regiones, no cortes de distribución por parcela en Cerrillos |
+| Energía | Demanda, generación, centrales, subestaciones y líneas | Consulta dinámica OSM de líneas, subestaciones, centrales, generadores, torres y postes implementada; CAMMESA aporta contexto del SADI/regiones, no cortes de distribución por parcela en Cerrillos |
 | Cortes eléctricos | Zonas afectadas y usuarios | ENRE es referencia para concesiones Edenor/Edesur en AMBA; no es una fuente de cortes para Cerrillos. Requiere datos de EDESA/ente provincial o convenio |
 | Vuelos | Aeronaves ADS-B en movimiento | Candidato sujeto a cobertura local, términos de uso y validación; no mostrar si no hay señal verificable |
 | Cielo y atmósfera | Nubes, viento, sol y luna | SMN ya conectado para observación de estación. Open-Meteo ofrece variables modeladas; su modalidad gratuita es no comercial, por lo que no se integra a un producto comercial sin contrato/permiso |
