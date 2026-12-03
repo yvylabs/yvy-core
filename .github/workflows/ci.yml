@@ -129,7 +129,7 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - name: test city data adapters
-        run: node --test apps/city/tests
+        run: node --test apps/city/tests/*.test.js
       - name: build city application
         run: pnpm exec vite build --config apps/city/vite.config.js apps/city
       - name: city artifact
