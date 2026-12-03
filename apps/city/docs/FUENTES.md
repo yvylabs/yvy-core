@@ -48,6 +48,16 @@ Siguen pendientes datos de energía y cortes eléctricos locales, tránsito, vue
 
 ## Fuentes candidatas para la siguiente iteración
 
+### Superficie construida y características morfológicas — GHSL / JRC
+
+- **Producto prioritario:** GHS-BUILT-S R2023A, época 2018, resolución 10 m, variable BUFRAC (fracción de superficie construida por celda; NoData 255).
+- **Complemento:** GHS-BUILT-C R2023A, época 2018, resolución 10 m. La capa FUN clasifica RES/NRES; la capa MSZ aporta clases morfológicas de asentamiento.
+- **CRS de distribución 10 m:** World Mollweide (ESRI:54009).
+- **Uso posible:** caracterizar continuidad y distribución del tejido construido, sin confundir celdas raster con huellas de edificios o parcelas.
+- **Licencia:** datos abiertos del JRC; reutilización autorizada con reconocimiento de la fuente.
+- **Referencias:** https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php y https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_C
+- **Estado:** no integrado. Requiere descargar el tile oficial de 100 × 100 km que contiene Cerrillos, validar CRS/NoData/rangos, recortar con un polígono de estudio autorizado y publicar como COG o tiles raster. No se incorpora a Git como binario pesado.
+
 ### Altura y superficie construida — GHSL / JRC
 
 - **Producto:** GHS-BUILT-H R2023A.
