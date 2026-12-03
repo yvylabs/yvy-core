@@ -27,7 +27,7 @@ export function classifyOvertureVerticalEvidence(properties = {}) {
       kind: 'source-height',
       height: Math.min(80, height),
       label: 'Altura de fuente: ' + height + ' m' + (capped ? ' · visualización limitada a 80 m' : ''),
-      base: Number.isFinite(minHeight) && minHeight > 0 && minHeight < height ? minHeight : 0,
+      base: Number.isFinite(minHeight) && minHeight > 0 && minHeight < Math.min(80, height) ? minHeight : 0,
     };
   }
   if (Number.isFinite(floors) && floors > 0) {
@@ -37,7 +37,7 @@ export function classifyOvertureVerticalEvidence(properties = {}) {
       kind: 'estimated-levels',
       height: Math.min(80, estimatedHeight),
       label: 'Estimación: ' + floors + ' niveles × 3,2 m' + (capped ? ' · visualización limitada a 80 m' : ''),
-      base: Number.isFinite(minHeight) && minHeight > 0 && minHeight < estimatedHeight ? minHeight : 0,
+      base: Number.isFinite(minHeight) && minHeight > 0 && minHeight < Math.min(80, estimatedHeight) ? minHeight : 0,
     };
   }
   return {
