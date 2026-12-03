@@ -62,14 +62,8 @@ async function fetchParcels(bounds, signal, cadastre) {
   return { type: 'FeatureCollection', features };
 }
 
-function cadastralDetails(properties) {
-  const labels = {
-    CATASTRO: 'Catastro', LOCALID: 'Localidad', SECCION: 'Sección',
-    NRO_MANZANA: 'Manzana', LET_MANZANA: 'Letra de manzana',
-    NRO_PARCELA: 'Parcela', LET_PARCELA: 'Letra de parcela',
-    FINCA: 'Finca', NROPUERTA: 'Número de puerta', FECHAMOD: 'Modificación',
-  };
-  return Object.entries(labels)
+function cadastralDetails(properties, fieldLabels = {}) {
+  return Object.entries(fieldLabels)
     .filter(([key]) => properties[key] !== null && properties[key] !== undefined && properties[key] !== '')
     .map(([key, label]) => [label, properties[key]]);
 }
@@ -258,7 +252,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
       if (feature.layer.id === OVERLAYS.parcels.id) {
         onFeature?.({
           title: 'Parcela catastral urbana',
-          details: cadastralDetails(props),
+          details: cadastralDetails(props, config.cadastre?.detailFields),
           coordinates: event.lngLat,
           sourceLabel: config.cadastre?.sourceLabel || 'Catastro provincial',
         });
