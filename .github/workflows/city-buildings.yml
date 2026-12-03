@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: yvy-city-buildings-${{ github.ref }}
@@ -62,6 +62,22 @@ jobs:
             tippecanoe -fo build/overture/cerrillos-building-parts.pmtiles -Z14 -z17 -l building_part -n 'Cerrillos building parts' -N 'Overture Maps building parts' -A '© Overture Maps Foundation; includes OpenStreetMap contributors' build/overture/building_parts.geojson
           else
             echo 'No building_part features in this Overture release/bbox; omitting optional parts PMTiles.' 
+          fi
+      - name: Publish compact PMTiles as a static app asset
+        if: success() && hashFiles('build/overture/cerrillos-buildings.pmtiles') != ''
+        run: |
+          mkdir -p apps/city/public/data
+          install -m 0644 build/overture/cerrillos-buildings.pmtiles apps/city/public/data/cerrillos-buildings.pmtiles
+          size=$(stat -c%s apps/city/public/data/cerrillos-buildings.pmtiles)
+          test "$size" -le 26214400 || { echo "PMTiles exceeds static-host per-file limit (25 MiB)"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/city/public/data/cerrillos-buildings.pmtiles
+          if git diff --cached --quiet; then
+            echo "Static PMTiles is already current."
+          else
+            git commit -m "data(city): update Cerrillos Overture PMTiles"
+            git push
           fi
       - uses: actions/upload-artifact@v4
         with:
