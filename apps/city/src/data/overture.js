@@ -22,19 +22,22 @@ export function classifyOvertureVerticalEvidence(properties = {}) {
   const floors = Number(properties.num_floors);
   const minHeight = Number(properties.min_height);
   if (Number.isFinite(height) && height > 0) {
+    const capped = height > 80;
     return {
       kind: 'source-height',
       height: Math.min(80, height),
-      label: 'Altura de fuente: ' + height + ' m',
-      base: Number.isFinite(minHeight) && minHeight > 0 ? minHeight : 0,
+      label: 'Altura de fuente: ' + height + ' m' + (capped ? ' · visualización limitada a 80 m' : ''),
+      base: Number.isFinite(minHeight) && minHeight > 0 && minHeight < height ? minHeight : 0,
     };
   }
   if (Number.isFinite(floors) && floors > 0) {
+    const estimatedHeight = floors * 3.2;
+    const capped = estimatedHeight > 80;
     return {
       kind: 'estimated-levels',
-      height: Math.min(80, floors * 3.2),
-      label: 'Estimación: ' + floors + ' niveles × 3,2 m',
-      base: Number.isFinite(minHeight) && minHeight > 0 ? minHeight : 0,
+      height: Math.min(80, estimatedHeight),
+      label: 'Estimación: ' + floors + ' niveles × 3,2 m' + (capped ? ' · visualización limitada a 80 m' : ''),
+      base: Number.isFinite(minHeight) && minHeight > 0 && minHeight < estimatedHeight ? minHeight : 0,
     };
   }
   return {
