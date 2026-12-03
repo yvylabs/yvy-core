@@ -110,7 +110,7 @@ test('labels floor-derived height as an estimate and caps implausible extrusion'
   const result = classifyOvertureVerticalEvidence({ num_floors: 30 });
   assert.equal(result.kind, 'estimated-levels');
   assert.equal(result.height, 80);
-  assert.equal(result.label, 'Estimación: 30 niveles × 3,2 m');
+  assert.equal(result.label, 'Estimación: 30 niveles × 3,2 m · visualización limitada a 80 m');
 });
 
 test('uses an explicitly illustrative fallback when vertical evidence is absent', () => {
@@ -127,4 +127,12 @@ test('does not treat zero, negative or non-numeric attributes as vertical eviden
   assert.equal(result.kind, 'illustrative');
   assert.equal(result.height, 3.2);
   assert.equal(result.base, 0);
+});
+
+test('discloses when a source height is visually capped', () => {
+  const result = classifyOvertureVerticalEvidence({ height: 120, min_height: 90 });
+  assert.equal(result.kind, 'source-height');
+  assert.equal(result.height, 80);
+  assert.equal(result.base, 0);
+  assert.match(result.label, /visualización limitada a 80 m/);
 });
