@@ -21,3 +21,46 @@ test("rejects malformed, multiple, empty and out-of-bounds ranges", () => {
 test("handles a zero-byte object as unsatisfiable", () => {
   assert.deepEqual(parseByteRange("bytes=0-", 0), { invalid: true });
 });
+
+function mockEnv() {
+  return {
+    CORS_ORIGIN: "https://city.example",
+    CITY_TILES: {
+      async head() { return { size: 10, etag: "archive-etag" }; },
+      async get(_key, options) {
+        const value = options?.range ? "012" : "0123456789";
+        return { body: new Response(value).body };
+      },
+    },
+  };
+}
+
+test("serves a byte range with 206 and the exact CORS origin", async () => {
+  const request = new Request("https://tiles.example/cerrillos.pmtiles", {
+    headers: { Origin: "https://city.example", Range: "bytes=0-2" },
+  });
+  const response = await (await import("../tiles-worker/src/index.js")).default.fetch(request, mockEnv());
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get("Content-Range"), "bytes 0-2/10");
+  assert.equal(response.headers.get("Content-Length"), "3");
+  assert.equal(response.headers.get("Accept-Ranges"), "bytes");
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://city.example");
+  assert.equal(await response.text(), "012");
+});
+
+test("rejects an unapproved browser origin", async () => {
+  const request = new Request("https://tiles.example/cerrillos.pmtiles", {
+    headers: { Origin: "https://attacker.example" },
+  });
+  const response = await (await import("../tiles-worker/src/index.js")).default.fetch(request, mockEnv());
+  assert.equal(response.status, 403);
+});
+
+test("returns 416 with the full object size for an unsatisfiable range", async () => {
+  const request = new Request("https://tiles.example/cerrillos.pmtiles", {
+    headers: { Origin: "https://city.example", Range: "bytes=20-" },
+  });
+  const response = await (await import("../tiles-worker/src/index.js")).default.fetch(request, mockEnv());
+  assert.equal(response.status, 416);
+  assert.equal(response.headers.get("Content-Range"), "bytes */10");
+});
