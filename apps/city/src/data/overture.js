@@ -1,11 +1,15 @@
 /**
- * URL del PMTiles regional de Overture.
- * Se configura en el entorno de despliegue; nunca se usa el artefacto temporal de CI.
+ * PMTiles regional servido desde el mismo origen que la aplicación.
+ * El hosting estático evita R2, Workers, credenciales y costos operativos.
  */
 export function getOvertureTilesetUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return null;
+  const candidate = value.trim();
+  if (candidate.startsWith('/') && !candidate.startsWith('//') && candidate.toLowerCase().endsWith('.pmtiles')) {
+    return candidate;
+  }
   try {
-    const url = new URL(value.trim());
+    const url = new URL(candidate);
     if (url.protocol !== 'https:' || url.username || url.password || !url.pathname.toLowerCase().endsWith('.pmtiles')) return null;
     return url.toString();
   } catch {
