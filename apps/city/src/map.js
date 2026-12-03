@@ -303,6 +303,21 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         });
         return;
       }
+      if (feature.layer.id === OVERLAYS.buildings.ids[0] || feature.layer.id === OVERLAYS.buildings.ids[1]) {
+        const levels = Number(props['building:levels'] ?? props.levels);
+        const modeled = feature.layer.id === OVERLAYS.buildings.ids[1];
+        const details = modeled
+          ? [['Tipo', props.building || props.type || 'Edificio'], ['Altura representada', Number.isFinite(levels) && levels > 0 ? levels + ' niveles × 3,2 m' : '1 planta ilustrativa · 3,2 m'], ['Evidencia', 'Volumen estimado · no medido']]
+          : Object.entries(props)
+            .filter(([key, value]) => value !== null && value !== '' && ['render_height', 'render_min_height', 'height', 'building:levels', 'levels', 'building', 'building:use'].includes(key))
+            .slice(0, 6);
+        const title = props.name || props['name:es'] || (props.building ? 'Edificio · ' + props.building : 'Edificio');
+        onFeature?.({
+          title: String(title), details, coordinates: event.lngLat,
+          sourceLabel: modeled ? 'OpenStreetMap · volumetría estimada' : 'OpenStreetMap · altura cartográfica',
+        });
+        return;
+      }
       const title = props.name || props['name:es'] || props.class || props.type || 'Elemento urbano';
       const details = Object.entries(props).filter(([key, value]) => value !== null && value !== '' && !['name', 'name:es'].includes(key)).slice(0, 5);
       onFeature?.({ title: String(title), details, coordinates: event.lngLat, sourceLabel: 'Cartografía base · OpenStreetMap' });
