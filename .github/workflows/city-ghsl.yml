@@ -1,0 +1,81 @@
+name: Yvy City · GHSL built-up surface
+
+on:
+  push:
+    branches: [feat/yvy-city-cerrillos]
+    paths:
+      - '.github/workflows/city-ghsl.yml'
+      - 'apps/city/data/ghsl/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yvy-city-ghsl-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    name: Prepare regional GHSL image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install GDAL
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gdal-bin
+      - name: Test GHSL processing contract
+        run: python -m unittest discover -s apps/city/data/ghsl -p 'test_*.py'
+      - name: Download only the source tile intersecting Cerrillos
+        run: |
+          mkdir -p build/ghsl/source
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10/V1-0/tiles/GHS_BUILT_S_E2018_GLOBE_R2023A_54009_10_V1_0_R13_C12.zip' \
+            --output build/ghsl/source/ghsl-r13-c12.zip
+          unzip -q build/ghsl/source/ghsl-r13-c12.zip -d build/ghsl/source/extracted
+          mapfile -t rasters < <(find build/ghsl/source/extracted -type f -iname '*.tif')
+          test "${#rasters[@]}" -eq 1
+          echo "GHSL_INPUT=${rasters[0]}" >> "$GITHUB_ENV"
+      - name: Clip, validate and render transparent image
+        run: |
+          python apps/city/data/ghsl/prepare_overlay.py \
+            --input "$GHSL_INPUT" \
+            --output apps/city/public/data/cerrillos-ghsl-built-2018.png \
+            --manifest apps/city/public/data/cerrillos-ghsl-built-2018.json
+      - name: Publish compact static assets
+        run: |
+          test -s apps/city/public/data/cerrillos-ghsl-built-2018.png
+          size=$(stat -c%s apps/city/public/data/cerrillos-ghsl-built-2018.png)
+          test "$size" -le 26214400
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/city/public/data/cerrillos-ghsl-built-2018.png apps/city/public/data/cerrillos-ghsl-built-2018.json
+          if git diff --cached --quiet; then
+            echo "GHSL static assets are already current."
+          else
+            git commit -m "data(city): add clipped GHSL built-up surface 2018"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push
+          fi
+      - name: Test and build City with GHSL asset
+        working-directory: apps/city
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run build
+          test -s dist/data/cerrillos-ghsl-built-2018.png
+          test -s dist/data/cerrillos-ghsl-built-2018.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cerrillos-ghsl-built-2018-${{ github.sha }}
+          path: |
+            apps/city/public/data/cerrillos-ghsl-built-2018.png
+            apps/city/public/data/cerrillos-ghsl-built-2018.json
+            build/ghsl/
+          if-no-files-found: error
+          retention-days: 14
