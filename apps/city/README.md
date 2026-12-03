@@ -19,7 +19,7 @@ Desde la raíz del repositorio:
 ```bash
 node --test apps/city/tests
 pnpm exec vite build --config apps/city/vite.config.js apps/city
-pnpm exec vite preview --config apps/city/vite.config.js --outDir apps/city/dist
+pnpm exec vite preview --config apps/city/vite.config.js apps/city
 ```
 
 ## Arquitectura
