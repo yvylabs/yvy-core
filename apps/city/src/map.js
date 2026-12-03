@@ -181,7 +181,6 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         const existingExtrusion = (style.layers || []).find((layer) =>
           layer.type === 'fill-extrusion' && layer['source-layer'] === definition.sourceLayer && layer.source
         );
-        const buildingSource = findLayerSource(style, definition.sourceLayer);
         if (existingExtrusion) {
           definition.ids[0] = existingExtrusion.id;
           map.setLayoutProperty(existingExtrusion.id, 'visibility', 'visible');
