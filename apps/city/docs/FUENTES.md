@@ -91,6 +91,16 @@ Siguen pendientes datos de energía y cortes eléctricos locales, tránsito, vue
 - **Distribución:** JRC publica GeoTIFF comprimidos por tiles. El pipeline de Cerrillos usa el tile E2018 10 m `R13_C12` desde el directorio oficial de tiles. El workflow valida CRS, tipo Byte, NoData, rango, intersección y existencia de píxeles construidos antes de generar el recorte. No descarga el mosaico global de 30 GB.
 - **Estado:** integrado mediante GitHub Actions. La imagen RGBA resultante mide 1.100 × 1.000 píxeles y 341.716 bytes; el manifiesto registra 1.100.000 píxeles válidos y rango observado 0–100. El asset está en `apps/city/public/data/cerrillos-ghsl-built-2018.png` y se sirve desde el mismo origen. El bbox técnico `[-65.54, -24.95, -65.43, -24.86]` no es municipio ni ejido oficial. La capa está apagada por defecto, se activa manualmente y no interviene en la extrusión edilicia. Pipeline y build automatizado aprobados; pendiente control visual en navegador.
 
+### Clases morfológicas y volumetría agregada — GHSL-BUILT-C / JRC
+
+- **Producto:** GHS-BUILT-C R2023A, época 2018, resolución 10 m, junto con GHS-BUILT-S BUFRAC 10 m.
+- **Variable de representación:** `MSZ` (Morphological Settlement Zone), clases 1–25. Las clases 11–15 representan tejido construido residencial por bandas de altura (≤3 m, 3–6 m, 6–15 m, 15–30 m, >30 m); las clases 21–25 representan las mismas bandas para tejido no residencial.
+- **Origen de la altura:** GHSL-BUILT-H estima altura media del entorno construido a 100 m. En GHS-BUILT-C, esa información se espacializa a 10 m mediante componentes conectados de los marcadores de superficie construida (BUMARKERS). Por tanto, la clase de 10 m no equivale a una medición independiente de cada edificio.
+- **Uso en Yvy City:** producir masas 3D agregadas del tejido urbano a partir de componentes/clases GHSL y contrastarlas con las manzanas/calles OSM. OSM conserva edificios singulares con geometría y pisos/altura cuando estén etiquetados. Las dos escalas se complementan; no se debe duplicar la masa GHSL con extrusiones individuales sobre toda huella.
+- **Límite:** la grilla GHSL no contiene por sí misma los polígonos catastrales de manzana. Cualquier agrupación o recorte a manzanas OSM es una operación derivada y debe registrarse como tal. La resolución efectiva y el origen modelado de la altura deben permanecer visibles en la ficha de fuente.
+- **Licencia:** GHSL/JRC, reutilización con atribución conforme a CC BY 4.0.
+- **Referencias:** GHS-BUILT-C R2023A y Data Package 2023, DOI del producto GHS-BUILT-H `10.2905/85005901-3A49-48DD-9D19-6261354F56FE`; metodología y clases MSZ en https://human-settlement.emergency.copernicus.eu/documents/GHSL_Data_Package_2023.pdf.
+- **Estado en Yvy City:** producto identificado; no está descargado ni integrado. El PNG BUFRAC existente es sólo superficie/fracción construida y no sustituye las clases de altura de GHS-BUILT-C.
 ### Altura y superficie construida — GHSL / JRC
 
 - **Producto:** GHS-BUILT-H R2023A.
