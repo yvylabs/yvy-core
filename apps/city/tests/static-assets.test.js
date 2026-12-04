@@ -121,3 +121,11 @@ test('Google Open Buildings 2023 export and footprint sampling preserve evidence
   assert.match(readme, /Google Open Buildings 2\.5D Temporal/);
   assert.match(readme, /Sin evidencia vertical suficiente:[\s\S]*sin extrusión artificial/);
 });
+
+
+test('unknown OSM footprints do not receive fabricated one-storey extrusion', () => {
+  const mapSource = readFileSync(new URL('../src/map.js', import.meta.url), 'utf8');
+  assert.match(mapSource, /\['any', \['>', \['to-number', \['get', 'building:levels']/);
+  assert.match(mapSource, /google_height_m_2023/);
+  assert.doesNotMatch(mapSource, /\['max', 3\.2, \['\*/, 'unknown footprints must not get a default 3.2m volume');
+});
