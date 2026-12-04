@@ -393,7 +393,9 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         const googleSupported = Number.isFinite(googleHeight) && googleHeight > 0 && Number(props.google_presence_p50_2023) >= 0.5;
         const vertical = googleSupported
           ? { kind: 'google-temporal-estimate', label: 'Google Open Buildings · estimación 2023: ' + googleHeight.toFixed(1) + ' m', base: 0 }
-          : classifyOvertureVerticalEvidence(props);
+          : classifyOvertureVerticalEvidence(props).kind === 'illustrative'
+            ? { kind: 'no-vertical-evidence', label: 'Sin evidencia vertical suficiente · se muestra solo la huella', base: 0 }
+            : classifyOvertureVerticalEvidence(props);
         const floors = Number(props.num_floors);
         const hasFloors = Number.isFinite(floors) && floors > 0;
         const sourceLabel = googleSupported
