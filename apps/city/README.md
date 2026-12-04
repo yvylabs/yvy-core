@@ -52,6 +52,24 @@ La publicación del sitio debe usar hosting estático gratuito. Si se reutiliza 
 - Meteorología: observación de la estación SMN más cercana, con distancia explícita.
 - No incluye telemetría de cortes eléctricos, tránsito ni vuelos.
 
+## Pipeline Google de huellas + alturas
+
+Después de ejecutar `scripts/export-google-open-buildings-2023.js` en Earth Engine y descargar los dos GeoJSON/GeoTIFF exportados:
+
+```bash
+python data/google_open_buildings/sample_heights.py \
+  --buildings /ruta/cerrillos-google-open-buildings-v3.geojson \
+  --raster /ruta/cerrillos-google-open-buildings-2023.tif \
+  --output build/cerrillos-google-open-buildings-enriched.geojson
+
+python data/google_open_buildings/build_pmtiles.py \
+  --input build/cerrillos-google-open-buildings-enriched.geojson \
+  --output public/data/cerrillos-google-buildings.pmtiles \
+  --manifest public/data/cerrillos-google-buildings.json
+```
+
+El segundo paso valida las huellas y alturas, conserva confidence y procedencia, y genera PMTiles v3 con atributos verticales opcionales. Las huellas sin soporte de altura permanecen con altura nula: el proceso no les asigna pisos ni metros ficticios. El manifiesto registra conteos, método, tamaño y SHA-256. Requiere Tippecanoe instalado. Antes de publicar o redistribuir el asset, verificar las condiciones de licencia aplicables a ambas colecciones de Google.
+
 ## Reglas de evidencia
 
 No convertir datos regionales en indicadores municipales, no inferir cero ante falta de cobertura y no representar datos simulados como telemetría. Cada capa debe declarar fuente, fecha/época, escala/resolución, cobertura, licencia y tipo de evidencia.
