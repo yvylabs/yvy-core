@@ -6,6 +6,7 @@ import ghslConfig from '../data/ghsl/config.json';
 import { classifyOvertureVerticalEvidence, getOvertureTilesetUrl } from './data/overture.js';
 
 const OVERTURE_URL = getOvertureTilesetUrl(import.meta.env?.VITE_OVERTURE_BUILDINGS_URL || '/data/cerrillos-buildings.pmtiles');
+const GOOGLE_BUILDINGS_URL = import.meta.env?.VITE_GOOGLE_BUILDINGS_URL || null;
 if (OVERTURE_URL) {
   const pmtilesProtocol = new Protocol();
   maplibregl.addProtocol('pmtiles', pmtilesProtocol.tile);
@@ -248,6 +249,38 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     } else {
       onOvertureStatus?.('unconfigured');
     }
+    // Optional Google Open Buildings source: individual V3 footprints with
+    // Temporal 2023 estimated heights sampled offline. Never invent a fallback
+    // height; features without valid raster support are not extruded.
+    if (GOOGLE_BUILDINGS_URL) {
+      map.addSource('yvy-google-open-buildings', {
+        type: 'vector',
+        url: 'pmtiles://' + GOOGLE_BUILDINGS_URL,
+        attribution: 'Google Open Buildings V3 + 2.5D Temporal 2023 · estimated heights',
+      });
+      map.addLayer({
+        id: 'yvy-google-open-buildings-3d',
+        type: 'fill-extrusion',
+        source: 'yvy-google-open-buildings',
+        'source-layer': 'building',
+        minzoom: 13,
+        filter: ['all',
+          ['==', ['geometry-type'], 'Polygon'],
+          ['>', ['to-number', ['get', 'google_height_m_2023'], 0], 0],
+        ],
+        paint: {
+          'fill-extrusion-color': ['interpolate', ['linear'], ['to-number', ['get', 'google_height_m_2023'], 0], 0, '#82968d', 6, '#a7b9ad', 18, '#d4c39e', 45, '#e7d5b1'],
+          'fill-extrusion-height': ['to-number', ['get', 'google_height_m_2023'], 0],
+          'fill-extrusion-base': 0,
+          'fill-extrusion-opacity': 0.96,
+          'fill-extrusion-vertical-gradient': true,
+        },
+        layout: { visibility: 'visible' },
+      }, firstSymbol?.id);
+      featureLayers.push('yvy-google-open-buildings-3d');
+      available.add('buildings');
+    }
+
     const specs = [
       {
         key: 'buildings', paint: {
