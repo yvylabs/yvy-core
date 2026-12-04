@@ -65,6 +65,7 @@ const map = createCityMap('map', municipality, (feature) => {
   element.classList.toggle('pending', status !== 'connected');
 });
 
+$('#scene-reset').addEventListener('click', () => map.flyTo({ center: municipality.center, zoom: municipality.zoom, pitch: municipality.pitch, bearing: municipality.bearing, duration: 1100 }));
 $('#zoom-in').addEventListener('click', () => map.zoomIn({ duration: 250 }));
 $('#zoom-out').addEventListener('click', () => map.zoomOut({ duration: 250 }));
 $('#north-reset').addEventListener('click', () => map.easeTo({ bearing: 0, pitch: municipality.pitch, duration: 500 }));
