@@ -98,7 +98,8 @@ test('scene does not fabricate Overture building heights and starts without live
   assert.match(mapSource, /id: OVERLAYS\.buildings\.ids\[3\]/);
   assert.match(mapSource, /google_height_m_2023/);
   assert.match(mapSource, /google_presence_p50_2023/);
-  assert.doesNotMatch(mapSource, /id: OVERLAYS\.buildings\.ids\[2\],[\s\S]*?type: 'fill-extrusion'/);
+  assert.match(mapSource, /BairesGrid-style generic urban massing/);
+  assert.match(mapSource, /'fill-extrusion-height': 3\.2/);
   assert.match(mapSource, /Footprint geometry only|footprint geometry only/i);
   assert.match(config, /zoom: 16\.15/);
   assert.match(config, /pitch: 66/);
@@ -133,9 +134,9 @@ test('Google V3 footprints and Temporal 2023 heights form the offline evidence p
 });
 
 
-test('unknown OSM footprints do not receive fabricated one-storey extrusion', () => {
+test('Overture footprints receive explicit generic massing pending local height evidence', () => {
   const mapSource = readFileSync(new URL('../src/map.js', import.meta.url), 'utf8');
-  assert.match(mapSource, /\['any', \['>', \['to-number', \['get', 'building:levels']/);
-  assert.match(mapSource, /google_height_m_2023/);
-  assert.doesNotMatch(mapSource, /\['max', 3\.2, \['\*/, 'unknown footprints must not get a default 3.2m volume');
+  assert.match(mapSource, /BairesGrid-style generic urban massing/);
+  assert.match(mapSource, /'fill-extrusion-height': 3\.2/);
+  assert.match(mapSource, /never a measured height/);
 });
