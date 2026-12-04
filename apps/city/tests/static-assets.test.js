@@ -109,20 +109,25 @@ test('scene does not fabricate Overture building heights and starts without live
 });
 
 
-test('Google Open Buildings 2023 export and footprint sampling preserve evidence semantics', () => {
+test('Google V3 footprints and Temporal 2023 heights form the offline evidence pipeline', () => {
   const exportScript = readFileSync(new URL('../scripts/export-google-open-buildings-2023.js', import.meta.url), 'utf8');
   const sampler = readFileSync(new URL('../data/google_open_buildings/sample_heights.py', import.meta.url), 'utf8');
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
+  assert.match(exportScript, /GOOGLE\/Research\/open-buildings\/v3\/polygons/);
+  assert.match(exportScript, /Export\.table\.toDrive/);
   assert.match(exportScript, /GOOGLE\/Research\/open-buildings-temporal\/v1/);
   assert.match(exportScript, /filterDate\('2023-01-01', '2024-01-01'\)/);
   assert.match(exportScript, /scale: 4/);
   assert.match(exportScript, /EPSG:32720/);
+  assert.match(sampler, /GOOGLE\/Research\/open-buildings\/v3\/polygons/);
+  assert.match(sampler, /confidence/);
   assert.match(sampler, /google_height_m_2023/);
   assert.match(sampler, /presence-threshold.*default=0\.5/);
   assert.match(sampler, /minimum-valid-pixels.*default=1/);
   assert.match(sampler, /all_touched=True/);
-  assert.match(sampler, /uncalibrated model-confidence score/);
+  assert.match(sampler, /uncalibrated model score/);
+  assert.match(readme, /Google Open Buildings V3/);
   assert.match(readme, /Google Open Buildings 2\.5D Temporal/);
   assert.match(readme, /Sin evidencia vertical suficiente:[\s\S]*sin extrusión artificial/);
 });
