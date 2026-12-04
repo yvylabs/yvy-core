@@ -70,3 +70,8 @@
  .maplibregl-ctrl-bottom-left{bottom:10px;left:10px}
  .maplibregl-ctrl-bottom-right{bottom:10px;right:64px}
 }
+
+.topbar-actions{display:flex;align-items:center;gap:9px;pointer-events:auto}
+.scene-reset{background:#b4d5c8;color:#10201b;border:0;border-radius:5px;padding:9px 13px;font:600 9px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.scene-reset:hover{background:#d3e8df}
+@media(max-width:760px){.topbar-actions{gap:6px}.scene-reset{padding:8px 9px;font-size:8px}}
