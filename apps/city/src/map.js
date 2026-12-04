@@ -202,24 +202,24 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         attribution: '© Overture Maps Foundation; includes OpenStreetMap contributors',
       });
       const firstSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
+      // Overture contributes footprint geometry only: this regional extract has
+      // no usable height/floor attributes, so it must never become fake 3D mass.
       map.addLayer({
         id: OVERLAYS.buildings.ids[2],
-        type: 'fill-extrusion',
+        type: 'fill',
         source: 'yvy-overture-buildings',
         'source-layer': 'building',
         minzoom: 14,
         filter: ['==', ['geometry-type'], 'Polygon'],
         paint: {
-          'fill-extrusion-color': ['case', ['>', ['to-number', ['get', 'height'], 0], 0], '#a8b9b4', ['>', ['to-number', ['get', 'num_floors'], 0], 0], '#82969a', '#68777d'],
-          'fill-extrusion-height': ['min', 80, ['case', ['>', ['to-number', ['get', 'height'], 0], 0], ['to-number', ['get', 'height'], 0], ['>', ['to-number', ['get', 'num_floors'], 0], 0], ['*', 3.2, ['to-number', ['get', 'num_floors'], 1]], 3.2]],
-          'fill-extrusion-base': ['to-number', ['get', 'min_height'], 0],
-          'fill-extrusion-opacity': 0.82,
-          'fill-extrusion-vertical-gradient': true,
+          'fill-color': '#a7b8b2',
+          'fill-opacity': 0.22,
+          'fill-outline-color': '#c7d6cf',
         },
         layout: { visibility: 'visible' },
       }, firstSymbol?.id);
       available.add('buildings');
-      featureLayers.push(OVERLAYS.buildings.ids[2]);
+      // Footprints are contextual geometry, not selectable 3D buildings.
       onOvertureStatus?.('configured');
     } else {
       onOvertureStatus?.('unconfigured');
