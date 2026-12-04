@@ -43,7 +43,7 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Limitación de validación:** el MAE de 1,5 m publicado por Google fue evaluado en Norteamérica, Europa y Japón; no debe trasladarse como precisión demostrada para Cerrillos.
 - **Licencia:** CC BY 4.0 y ODbL 1.0 según el catálogo de Earth Engine; mantener atribución y revisar obligaciones antes de redistribuir derivados.
 - **Referencias:** https://sites.research.google/gr/open-buildings/temporal ; https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1.
-- **Estado:** script de exportación temporal 2023 y muestreador experimental ya presentes; actualmente el muestreador recibe huellas Overture no-OSM. Debe migrarse a polígonos Google V3 antes de considerar completa la integración.
+- **Estado:** script de exportación Google V3 + Temporal 2023 y muestreador sobre polígonos Google V3 presentes. La extracción real del AOI, el QA de cobertura/confianza y la generación del PMTiles estático siguen pendientes.
 ## Cobertura edilicia ampliada — Overture Maps Foundation (fuente complementaria y contraste)
 
 - **Producto:** Overture Maps Buildings, tipos `building` y `building_part`.
