@@ -100,6 +100,10 @@ test('scene does not fabricate Overture building heights and starts without live
   assert.match(mapSource, /google_presence_p50_2023/);
   assert.match(mapSource, /BairesGrid-style generic urban massing/);
   assert.match(mapSource, /'fill-extrusion-height': 3\.2/);
+  assert.match(mapSource, /GOOGLE_BUILDINGS_URL/);
+  assert.match(mapSource, /yvy-google-open-buildings-3d/);
+  assert.match(mapSource, /google_height_m_2023/);
+  assert.match(mapSource, /Never invent a fallback/);
   assert.match(mapSource, /Footprint geometry only|footprint geometry only/i);
   assert.match(config, /zoom: 16\.15/);
   assert.match(config, /pitch: 66/);
