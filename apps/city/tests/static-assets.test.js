@@ -95,6 +95,9 @@ test('scene does not fabricate Overture building heights and starts without live
   const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
 
   assert.match(mapSource, /type: 'fill',[\s\S]*?source: 'yvy-overture-buildings'/);
+  assert.match(mapSource, /id: OVERLAYS\.buildings\.ids\[3\]/);
+  assert.match(mapSource, /google_height_m_2023/);
+  assert.match(mapSource, /google_presence_p50_2023/);
   assert.doesNotMatch(mapSource, /id: OVERLAYS\.buildings\.ids\[2\],[\s\S]*?type: 'fill-extrusion'/);
   assert.match(mapSource, /Footprint geometry only|footprint geometry only/i);
   assert.match(config, /zoom: 16\.15/);
@@ -117,6 +120,8 @@ test('Google Open Buildings 2023 export and footprint sampling preserve evidence
   assert.match(exportScript, /EPSG:32720/);
   assert.match(sampler, /google_height_m_2023/);
   assert.match(sampler, /presence-threshold.*default=0\.5/);
+  assert.match(sampler, /minimum-valid-pixels.*default=1/);
+  assert.match(sampler, /all_touched=True/);
   assert.match(sampler, /uncalibrated model-confidence score/);
   assert.match(readme, /Google Open Buildings 2\.5D Temporal/);
   assert.match(readme, /Sin evidencia vertical suficiente:[\s\S]*sin extrusión artificial/);
