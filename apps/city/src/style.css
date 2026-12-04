@@ -46,3 +46,27 @@
 .ghsl-gradient{height:7px;border-radius:8px;background:linear-gradient(90deg,transparent 0%,#416957 18%,#82a078 42%,#beb275 68%,#e0cc97 100%)}
 .ghsl-legend-labels{display:flex;justify-content:space-between;margin-top:5px;color:#829494;font:7px 'DM Mono',monospace}
 @media(max-width:760px){.ghsl-legend{margin:0 3px 5px 25px;padding:6px 8px}}
+
+
+/* Scene-first composition: map is the product, not a GIS layer catalogue. */
+.topbar{position:absolute;top:0;left:0;right:0;height:58px;background:linear-gradient(180deg,rgba(8,14,18,.88),rgba(8,14,18,.36));border:0;padding:0 28px;z-index:8;pointer-events:none}
+.topbar>*{pointer-events:auto}
+.workspace{height:100%;display:block}
+.sidebar{display:none}
+.map-stage{position:absolute;inset:0;background:#101b20}
+.map-top-left{top:76px;left:28px;padding:10px 13px;border:1px solid #ffffff20;border-radius:6px;background:#0b141bc9;backdrop-filter:blur(12px)}
+.map-controls{top:auto;right:24px;bottom:28px;background:#0b141bd9;backdrop-filter:blur(12px);border-color:#ffffff28}
+.map-controls button{width:42px;height:42px}
+.map-hint{bottom:30px;left:28px;transform:none;background:#0b141bd9;backdrop-filter:blur(12px)}
+.maplibregl-ctrl-bottom-left{bottom:20px;left:28px}
+.maplibregl-ctrl-bottom-right{bottom:20px;right:82px}
+.modal-backdrop{z-index:30}
+@media(max-width:760px){
+ .topbar{height:54px;padding:0 14px}
+ .topbar-location{display:none}
+ .map-top-left{top:64px;left:12px}
+ .map-controls{right:12px;bottom:18px}
+ .map-hint{left:12px;bottom:18px;max-width:calc(100% - 82px);white-space:normal;line-height:1.4}
+ .maplibregl-ctrl-bottom-left{bottom:10px;left:10px}
+ .maplibregl-ctrl-bottom-right{bottom:10px;right:64px}
+}
