@@ -1,13 +1,11 @@
 // Yvy City · Cerrillos
-// Exporta una ventana estática del dataset Google Open Buildings 2.5D Temporal.
-// Ejecutar en https://code.earthengine.google.com/ con acceso habilitado.
-// El resultado se procesa offline y se publica como asset estático: no hay
-// llamadas a Earth Engine desde el visor.
+// Exporta dos fuentes Google para procesamiento offline: huellas V3 y alturas
+// 2.5D Temporal 2023. El visor no consulta Earth Engine en runtime.
 //
-// Fuente: GOOGLE/Research/open-buildings-temporal/v1
-// Época disponible: 2016–2023. Se selecciona 2023, la última época publicada.
-// Altura: estimación ML relativa al terreno; NO es altura catastral ni medida.
-// Resolución efectiva declarada: ~4 m (los rásteres fuente se distribuyen a 0,5 m).
+// Huellas: GOOGLE/Research/open-buildings/v3/polygons (geometría + confidence).
+// Altura: GOOGLE/Research/open-buildings-temporal/v1 (ráster anual).
+// V3 no contiene alturas. Temporal no sustituye la geometría individual.
+// Ejecutar en https://code.earthengine.google.com/ con acceso habilitado.
 
 var roi = ee.Geometry.Rectangle(
   [-65.540123, -24.950190, -65.429825, -24.859612],
@@ -15,19 +13,35 @@ var roi = ee.Geometry.Rectangle(
   false
 );
 
-var collection = ee.ImageCollection('GOOGLE/Research/open-buildings-temporal/v1')
+// 1) Huellas individuales Google Open Buildings V3.
+// No aplicar un umbral global arbitrario: conservar confidence original para
+// QA local y selección posterior. El umbral recomendado depende de celda S2.
+var footprints = ee.FeatureCollection('GOOGLE/Research/open-buildings/v3/polygons')
+  .filterBounds(roi);
+
+print('Huellas Google V3 en Cerrillos (antes de QA)', footprints.size());
+print('Muestra de atributos V3', footprints.limit(5));
+
+Export.table.toDrive({
+  collection: footprints,
+  description: 'Yvy_Cerrillos_Google_Open_Buildings_V3',
+  folder: 'YvyCity',
+  fileNamePrefix: 'cerrillos-google-open-buildings-v3',
+  fileFormat: 'GeoJSON',
+  selectors: ['confidence', 'area_in_meters', 'full_plus_code']
+});
+
+// 2) Estimaciones verticales temporales. Se selecciona 2023, última época
+// publicada en la colección. Altura relativa al terreno y estimada por ML.
+var temporal = ee.ImageCollection('GOOGLE/Research/open-buildings-temporal/v1')
   .filterBounds(roi)
   .filterDate('2023-01-01', '2024-01-01');
 
-print('Tiles Open Buildings Temporal 2023 en el área', collection.size());
-print('Tiempos de inferencia', collection.aggregate_array('system:time_start'));
+print('Tiles Open Buildings Temporal 2023', temporal.size());
+print('Tiempos de inferencia', temporal.aggregate_array('system:time_start'));
 
-var image = collection.mosaic()
-  .select([
-    'building_height',
-    'building_presence',
-    'building_fractional_count'
-  ])
+var image = temporal.mosaic()
+  .select(['building_height', 'building_presence', 'building_fractional_count'])
   .clip(roi)
   .toFloat();
 
@@ -35,8 +49,6 @@ Map.centerObject(roi, 14);
 Map.addLayer(image.select('building_presence'), {min: 0, max: 1}, 'Google · presencia 2023');
 Map.addLayer(image.select('building_height'), {min: 0, max: 18, palette: ['#202a34', '#78938c', '#e5c98e']}, 'Google · altura estimada 2023', false);
 
-// UTM 20S para conservar unidades métricas en la ventana de Cerrillos.
-// 4 m coincide con la resolución espacial efectiva declarada por Google.
 Export.image.toDrive({
   image: image,
   description: 'Yvy_Cerrillos_Google_Open_Buildings_2023',
