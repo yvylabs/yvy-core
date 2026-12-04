@@ -104,3 +104,20 @@ test('scene does not fabricate Overture building heights and starts without live
   assert.match(css, /\.workspace\{height:100%;display:block\}/);
   assert.match(css, /\.sidebar\{display:none\}/);
 });
+
+
+test('Google Open Buildings 2023 export and footprint sampling preserve evidence semantics', () => {
+  const exportScript = readFileSync(new URL('../scripts/export-google-open-buildings-2023.js', import.meta.url), 'utf8');
+  const sampler = readFileSync(new URL('../data/google_open_buildings/sample_heights.py', import.meta.url), 'utf8');
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+
+  assert.match(exportScript, /GOOGLE\/Research\/open-buildings-temporal\/v1/);
+  assert.match(exportScript, /filterDate\('2023-01-01', '2024-01-01'\)/);
+  assert.match(exportScript, /scale: 4/);
+  assert.match(exportScript, /EPSG:32720/);
+  assert.match(sampler, /google_height_m_2023/);
+  assert.match(sampler, /presence-threshold.*default=0\.5/);
+  assert.match(sampler, /uncalibrated model-confidence score/);
+  assert.match(readme, /Google Open Buildings 2\.5D Temporal/);
+  assert.match(readme, /Sin evidencia vertical suficiente:[\s\S]*sin extrusión artificial/);
+});
