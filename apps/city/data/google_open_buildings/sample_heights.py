@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Attach Google Open Buildings 2.5D Temporal 2023 height estimates to footprints.
 
+Small urban footprints can be narrower than one effective 4 m pixel. Sampling
+uses all_touched=True and a one-pixel default minimum so intersecting evidence
+is not discarded solely because the polygon contains no pixel center.
+
 Input raster: the three-band GeoTIFF exported by
 scripts/export-google-open-buildings-2023.js (bands: height, presence,
 fractional_count). Input vectors: the validated non-OSM Overture GeoJSON.
@@ -28,7 +32,7 @@ def main() -> None:
     parser.add_argument("--buildings", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--presence-threshold", type=float, default=0.5)
-    parser.add_argument("--minimum-valid-pixels", type=int, default=2)
+    parser.add_argument("--minimum-valid-pixels", type=int, default=1)
     args = parser.parse_args()
 
     if not 0 <= args.presence_threshold <= 1:
@@ -53,7 +57,7 @@ def main() -> None:
                 continue
             try:
                 pixels, _ = mask(
-                    src, [mapping(geometry)], crop=True, all_touched=False,
+                    src, [mapping(geometry)], crop=True, all_touched=True,
                     filled=False,
                 )
             except ValueError:
