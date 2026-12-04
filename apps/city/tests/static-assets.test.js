@@ -62,3 +62,27 @@ test('GHSL map overlay uses the same documented study extent and starts hidden',
   assert.match(html, /id="ghsl-toggle"/);
   assert.match(html, /id="ghsl-legend"/);
 });
+
+
+test('Overture PMTiles metadata aligns with the GHSL study extent and declares footprint-only fields', async () => {
+  const { gunzipSync } = await import('node:zlib');
+  const pmtiles = readFileSync(buildingsPath);
+  const config = JSON.parse(readFileSync(new URL('../data/ghsl/config.json', import.meta.url), 'utf8'));
+
+  assert.equal(pmtiles.subarray(0, 7).toString('ascii'), 'PMTiles');
+  assert.equal(pmtiles[7], 3, 'PMTiles asset must use format version 3');
+  const metadataOffset = Number(pmtiles.readBigUInt64LE(24));
+  const metadataLength = Number(pmtiles.readBigUInt64LE(32));
+  const metadata = JSON.parse(gunzipSync(pmtiles.subarray(metadataOffset, metadataOffset + metadataLength)).toString('utf8'));
+  const bounds = [102, 106, 110, 114].map((offset) => pmtiles.readInt32LE(offset) / 1e7);
+
+  assert.equal(pmtiles[100], 12, 'PMTiles minimum zoom must remain 12');
+  assert.equal(pmtiles[101], 16, 'PMTiles maximum zoom must remain 16');
+  assert.equal(metadata.format, 'pbf');
+  assert.equal(metadata.vector_layers[0].id, 'building');
+  assert.equal(metadata.tilestats.layers[0].count, 17596);
+  assert.deepEqual(Object.keys(metadata.vector_layers[0].fields).sort(), ['has_parts', 'is_underground', 'sources', 'version']);
+  for (let index = 0; index < 4; index += 1) {
+    assert.ok(Math.abs(bounds[index] - config.bbox_wgs84[index]) < 0.001, 'Overture bounds must overlap the documented GHSL study extent');
+  }
+});
