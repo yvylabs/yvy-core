@@ -16,7 +16,7 @@ const OVERLAYS = {
   parcels: { id: 'yvy-cadastral-parcels' },
   ghsl: { id: 'yvy-ghsl-built-2018' },
   power: { ids: ['yvy-power-areas', 'yvy-power-lines', 'yvy-power-points'] },
-  buildings: { id: 'yvy-buildings-3d', ids: ['yvy-buildings-3d', 'yvy-buildings-3d-estimated', 'yvy-overture-buildings'], sourceLayer: 'building', type: 'fill-extrusion' },
+  buildings: { id: 'yvy-buildings-3d', ids: ['yvy-buildings-3d', 'yvy-buildings-3d-estimated', 'yvy-overture-buildings', 'yvy-overture-buildings-3d'], sourceLayer: 'building', type: 'fill-extrusion' },
   parks: { id: 'yvy-parks', sourceLayer: 'park', type: 'fill' },
   water: { id: 'yvy-water', sourceLayer: 'water', type: 'fill' },
   rail: { id: 'yvy-rail', sourceLayer: 'transportation', type: 'line' },
@@ -210,7 +210,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         source: 'yvy-overture-buildings',
         'source-layer': 'building',
         minzoom: 14,
-        filter: ['==', ['geometry-type'], 'Polygon'],
+        filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!', ['>', ['to-number', ['get', 'google_height_m_2023'], 0], 0]]],
         paint: {
           'fill-color': '#a7b8b2',
           'fill-opacity': 0.22,
@@ -218,8 +218,30 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         },
         layout: { visibility: 'visible' },
       }, firstSymbol?.id);
+      map.addLayer({
+        id: OVERLAYS.buildings.ids[3],
+        type: 'fill-extrusion',
+        source: 'yvy-overture-buildings',
+        'source-layer': 'building',
+        minzoom: 14,
+        filter: ['all',
+          ['==', ['geometry-type'], 'Polygon'],
+          ['>', ['to-number', ['get', 'google_height_m_2023'], 0], 0],
+          ['>=', ['to-number', ['get', 'google_presence_p50_2023'], 0], 0.5],
+        ],
+        paint: {
+          'fill-extrusion-color': ['interpolate', ['linear'], ['to-number', ['get', 'google_height_m_2023'], 0], 0, '#718b86', 8, '#9db3a8', 24, '#d0c4a0', 60, '#e2d3b1'],
+          'fill-extrusion-height': ['min', 80, ['to-number', ['get', 'google_height_m_2023'], 0]],
+          'fill-extrusion-base': 0,
+          'fill-extrusion-opacity': 0.92,
+          'fill-extrusion-vertical-gradient': true,
+        },
+        layout: { visibility: 'visible' },
+      }, firstSymbol?.id);
+      featureLayers.push(OVERLAYS.buildings.ids[3]);
       available.add('buildings');
-      // Footprints are contextual geometry, not selectable 3D buildings.
+      // Footprints without vertical evidence remain in plan; Google-supported
+      // footprints receive individual estimated heights from the 2023 raster.
       onOvertureStatus?.('configured');
     } else {
       onOvertureStatus?.('unconfigured');
@@ -366,16 +388,23 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         });
         return;
       }
-      if (feature.layer.id === OVERLAYS.buildings.ids[2]) {
-        const vertical = classifyOvertureVerticalEvidence(props);
+      if (feature.layer.id === OVERLAYS.buildings.ids[2] || feature.layer.id === OVERLAYS.buildings.ids[3]) {
+        const googleHeight = Number(props.google_height_m_2023);
+        const googleSupported = Number.isFinite(googleHeight) && googleHeight > 0 && Number(props.google_presence_p50_2023) >= 0.5;
+        const vertical = googleSupported
+          ? { kind: 'google-temporal-estimate', label: 'Google Open Buildings · estimación 2023: ' + googleHeight.toFixed(1) + ' m', base: 0 }
+          : classifyOvertureVerticalEvidence(props);
         const floors = Number(props.num_floors);
         const hasFloors = Number.isFinite(floors) && floors > 0;
-        const sourceLabel = vertical.kind === 'source-height'
-          ? 'Overture Maps · atributo vertical de fuente'
-          : 'Overture Maps · volumetría estimada/ilustrativa';
+        const sourceLabel = googleSupported
+          ? 'Google Open Buildings 2.5D Temporal · estimación raster 2023 sobre huella Overture'
+          : vertical.kind === 'source-height'
+            ? 'Overture Maps · atributo vertical de fuente'
+            : 'Overture Maps · huella sin evidencia vertical suficiente';
         const details = [
-          ['Fuente', 'Overture Maps Buildings'],
+          ['Geometría', 'Overture Maps Buildings'],
           ['Altura representada', vertical.label],
+          ...(googleSupported ? [['Presencia Google p50', Number(props.google_presence_p50_2023).toFixed(3)], ['Píxeles válidos', props.google_height_valid_pixels_2023 ?? 'No informado'], ['Época', '2023 · altura relativa al terreno']] : []),
           ['Niveles informados', hasFloors ? floors : 'No informado'],
           ['Altura base', vertical.base > 0 ? vertical.base + ' m' : 'No informada'],
         ];
