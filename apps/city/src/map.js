@@ -276,10 +276,10 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         id: buildingDefinition.ids[1], type: 'fill-extrusion',
         source: buildingSource.source, 'source-layer': buildingSource.sourceLayer,
         minzoom: 14,
-        filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!', ['>', ['to-number', ['get', 'render_height'], 0], 0]], ['!=', ['get', 'hide_3d'], true]],
+        filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!', ['>', ['to-number', ['get', 'render_height'], 0], 0]], ['any', ['>', ['to-number', ['get', 'building:levels'], 0], 0], ['>', ['to-number', ['get', 'levels'], 0]], ['>', ['to-number', ['get', 'google_height_m_2023'], 0], 0]], ['!=', ['get', 'hide_3d'], true]],
         paint: {
-          'fill-extrusion-color': ['case', ['any', ['has', 'building:levels'], ['has', 'levels']], '#82969a', '#68777d'],
-          'fill-extrusion-height': ['min', 60, ['max', 3.2, ['*', 3.2, ['coalesce', ['to-number', ['get', 'building:levels']], ['to-number', ['get', 'levels']], 1]]]],
+          'fill-extrusion-color': ['case', ['>', ['to-number', ['get', 'google_height_m_2023'], 0], 0], '#a7b8b2', '#82969a'],
+          'fill-extrusion-height': ['min', 80, ['case', ['>', ['to-number', ['get', 'google_height_m_2023'], 0], 0], ['to-number', ['get', 'google_height_m_2023'], 0], ['*', 3.2, ['coalesce', ['to-number', ['get', 'building:levels']], ['to-number', ['get', 'levels']], 0]]]],
           'fill-extrusion-base': ['to-number', ['get', 'render_min_height'], 0],
           'fill-extrusion-opacity': 0.76,
           'fill-extrusion-vertical-gradient': true,
