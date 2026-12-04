@@ -22,7 +22,29 @@ Registro de fuentes activas en Yvy City. Cada incorporación debe conservar proc
 - **Referencia de esquema:** https://openmaptiles.org/docs/schema/#building
 - **Estado:** capa disponible según datos y atributos de las teselas; no equivale a un relevamiento municipal de alturas.
 
-## Cobertura edilicia ampliada — Overture Maps Foundation (prioridad alta)
+## Huellas edilicias principales — Google Open Buildings V3
+
+- **Producto:** `GOOGLE/Research/open-buildings/v3/polygons`, Google Research Open Buildings V3.
+- **Geometría:** polígonos individuales detectados sobre imágenes satelitales de alta resolución (50 cm); cada registro incluye área, centroide/Plus Code y `confidence`. No incluye altura, pisos, uso ni dirección.
+- **Cobertura:** América Latina y el Caribe, además de otras regiones del Sur Global. La cobertura debe comprobarse en el AOI de Cerrillos y no inferirse sólo por la cobertura continental.
+- **Época:** inferencia publicada en mayo de 2023; no equivale a una actualización anual ni garantiza que cada edificio siga existiendo hoy.
+- **Filtro de calidad:** conservar el valor original de confianza y evaluar umbrales locales. Google recomienda utilizar umbrales por celda S2 para aproximar precisión objetivo; no interpretar `confidence` como probabilidad calibrada.
+- **Licencia:** CC BY 4.0; atribuir Google Open Buildings. La ficha de Earth Engine publica el dataset bajo CC-BY-4.0.
+- **Uso en Yvy City:** fuente primaria propuesta para las huellas individuales de Cerrillos. Se complementa con Google Open Buildings 2.5D Temporal para estimaciones verticales y con GHSL para tejido agregado por manzana. No fusionar geometrías coincidentes sin deduplicación espacial.
+- **Referencias:** https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings_v3_polygons ; https://sites.research.google/gr/open-buildings/.
+- **Estado:** fuente identificada, pendiente de extracción del AOI y control visual/local. No está integrada en el visor.
+
+## Altura estimada por píxel — Google Open Buildings 2.5D Temporal
+
+- **Producto:** `GOOGLE/Research/open-buildings-temporal/v1`, colección anual 2016–2023.
+- **Bandas:** `building_height` (m sobre el terreno, estimación del modelo), `building_presence` (confianza de presencia no calibrada) y `building_fractional_count`.
+- **Resolución:** efectiva aproximada de 4 m; los rásteres se distribuyen a 0,5 m, lo que no significa que la precisión efectiva sea 0,5 m.
+- **Uso en Yvy City:** estimar altura por huella Google V3 mediante muestreo zonal robusto, conservar cantidad de píxeles válidos y estadísticos de presencia/altura. No utilizar valores con soporte insuficiente. Mostrar la altura como estimación, nunca como medición.
+- **Limitación de validación:** el MAE de 1,5 m publicado por Google fue evaluado en Norteamérica, Europa y Japón; no debe trasladarse como precisión demostrada para Cerrillos.
+- **Licencia:** CC BY 4.0 y ODbL 1.0 según el catálogo de Earth Engine; mantener atribución y revisar obligaciones antes de redistribuir derivados.
+- **Referencias:** https://sites.research.google/gr/open-buildings/temporal ; https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1.
+- **Estado:** script de exportación temporal 2023 y muestreador experimental ya presentes; actualmente el muestreador recibe huellas Overture no-OSM. Debe migrarse a polígonos Google V3 antes de considerar completa la integración.
+## Cobertura edilicia ampliada — Overture Maps Foundation (fuente complementaria y contraste)
 
 - **Producto:** Overture Maps Buildings, tipos `building` y `building_part`.
 - **Cobertura:** global; combina OSM (prioridad de conflación), Esri Community Maps, Microsoft Global ML Building Footprints, Google Open Buildings y otras fuentes compatibles.
