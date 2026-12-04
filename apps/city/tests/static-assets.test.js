@@ -86,3 +86,21 @@ test('Overture PMTiles metadata aligns with the GHSL study extent and declares f
     assert.ok(Math.abs(bounds[index] - config.bbox_wgs84[index]) < 0.001, 'Overture bounds must overlap the documented GHSL study extent');
   }
 });
+
+
+test('scene does not fabricate Overture building heights and starts without live-service calls', async () => {
+  const mapSource = readFileSync(new URL('../src/map.js', import.meta.url), 'utf8');
+  const config = readFileSync(new URL('../src/config/municipality.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+
+  assert.match(mapSource, /type: 'fill',[\s\S]*?source: 'yvy-overture-buildings'/);
+  assert.doesNotMatch(mapSource, /id: OVERLAYS\.buildings\.ids\[2\],[\s\S]*?type: 'fill-extrusion'/);
+  assert.match(mapSource, /Footprint geometry only|footprint geometry only/i);
+  assert.match(config, /zoom: 16\.15/);
+  assert.match(config, /pitch: 66/);
+  assert.match(config, /endpoint: null/);
+  assert.doesNotMatch(main, /refreshWeather\(\);/);
+  assert.match(css, /\.workspace\{height:100%;display:block\}/);
+  assert.match(css, /\.sidebar\{display:none\}/);
+});
