@@ -9,13 +9,13 @@ export const municipality = Object.freeze({
   country: 'Argentina',
   // Cabecera urbana de San José de los Cerrillos; lon/lat (WGS84).
   center: [-65.48803, -24.90372],
-  zoom: 14.2,
-  pitch: 58,
-  bearing: -18,
+  zoom: 16.15,
+  pitch: 66,
+  bearing: -24,
   minZoom: 11,
   maxZoom: 20,
   power: {
-    endpoint: 'https://ovp.dresel.systems/api-sa/interpreter',
+    endpoint: null,
     minZoom: 12,
     enabled: false,
     attribution: '© OpenStreetMap contributors · ODbL',
@@ -23,7 +23,7 @@ export const municipality = Object.freeze({
     timeoutMs: 25000,
   },
   cadastre: {
-    endpoint: 'https://sigsa.inmuebles.gov.ar/server/rest/services/Servicio_GIS/Mapa_Catastral_Salta/MapServer/2/query',
+    endpoint: null,
     where: 'TIPO = 0',
     minZoom: 13,
     fields: 'OBJECTID,CATASTRO,LOCALID,SECCION,NRO_MANZANA,LET_MANZANA,NRO_PARCELA,LET_PARCELA,TIPO,FINCA,FECHAMOD,NROPUERTA',
