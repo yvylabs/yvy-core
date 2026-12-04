@@ -59,7 +59,7 @@ No convertir datos regionales en indicadores municipales, no inferir cero ante f
 La volumetría vertical se clasifica así:
 - `height` positivo o `render_height` de OSM: altura declarada por la fuente cartográfica; su calidad depende del mapeo.
 - `building:levels × 3,2 m`: estimación por niveles, no medición.
-- `google_height_m_2023`: mediana estimada por Google dentro de la huella, condicionada por presencia >= 0,5 y al menos dos píxeles válidos; se etiqueta como estimación de modelo, época 2023.
+- `google_height_m_2023`: mediana estimada por Google dentro de la huella, condicionada por presencia >= 0,5 y al menos un píxel intersectante válido (muestreo all-touched para no descartar huellas menores que un píxel); se etiqueta como estimación de modelo, época 2023.
 - Sin evidencia vertical suficiente: se conserva la huella en planta, sin extrusión artificial.
 
 El pipeline excluye del overlay los registros cuya fuente es OpenStreetMap. Overture aporta huellas complementarias; la conflación de Overture prioriza OSM. La validación visual local sigue siendo necesaria para detectar solapamientos residuales.
