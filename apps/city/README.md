@@ -20,8 +20,8 @@ npm run preview
 - `src/map.js`: motor MapLibre, capas y selección contextual.
 - `src/data/`: adaptadores de fuentes externas y clasificación de evidencia.
 - `data/overture/`: validación y preparación del overlay Overture.
-- `scripts/export-google-open-buildings-2023.js`: exportación puntual del ráster Google 2023 desde Earth Engine.
-- `data/google_open_buildings/sample_heights.py`: muestreo offline de alturas estimadas sobre huellas Overture.
+- `scripts/export-google-open-buildings-2023.js`: exportación puntual desde Earth Engine de huellas Google V3 (GeoJSON) y del ráster Google Temporal 2023.
+- `data/google_open_buildings/sample_heights.py`: muestreo offline de alturas estimadas sobre huellas individuales Google V3.
 - `docs/FUENTES.md`: procedencia, licencia, cobertura y limitaciones.
 - `docs/REFERENCIA_BAIRESGRID.md`: matriz funcional y plan de implementación.
 - `docs/DECISIONES_DE_PRODUCTO.md`: decisiones, prioridades y criterios de aceptación.
@@ -45,8 +45,8 @@ La publicación del sitio debe usar hosting estático gratuito. Si se reutiliza 
 - Base cartográfica OpenFreeMap/OpenStreetMap, centrada en la cabecera urbana de Cerrillos.
 - Overture produjo 18.047 huellas; el overlay complementario conserva 17.596 fuentes no OSM y excluye 451 registros OSM.
 - Overture aporta huellas individuales; el recorte regional actual no contiene alturas utilizables ni `building_part`.
-- Google Open Buildings 2.5D Temporal aporta altura estimada en ráster para 2023 (última época publicada), no huellas individuales. El muestreo por huella usa mediana de píxeles con presencia >= 0,5; esa presencia es una confianza no calibrada, no una probabilidad.
-- La unión Overture + Google se prepara offline. El navegador solo consume archivos estáticos; no consulta Earth Engine ni Google Cloud en tiempo de ejecución.
+- Google Open Buildings V3 aporta geometrías individuales y confianza de detección; no incluye alturas. Google Open Buildings 2.5D Temporal aporta alturas estimadas en ráster para 2023; el muestreador las asocia a las huellas V3 mediante mediana de píxeles intersectantes con presencia >= 0,5. Esa presencia no es una probabilidad calibrada.
+- La unión Google V3 + Google Temporal se prepara offline. Overture queda como fuente complementaria de contraste y no como geometría primaria. El navegador solo consume archivos estáticos; no consulta Earth Engine ni Google Cloud en tiempo de ejecución.
 - Parcelas urbanas: consulta dinámica al servicio provincial de Salta; condiciones de reutilización comercial pendientes.
 - Infraestructura eléctrica OSM: consulta optativa vía Overpass; no es telemetría operativa.
 - Meteorología: observación de la estación SMN más cercana, con distancia explícita.
@@ -62,7 +62,7 @@ La volumetría vertical se clasifica así:
 - `google_height_m_2023`: mediana estimada por Google dentro de la huella, condicionada por presencia >= 0,5 y al menos un píxel intersectante válido (muestreo all-touched para no descartar huellas menores que un píxel); se etiqueta como estimación de modelo, época 2023.
 - Sin evidencia vertical suficiente: se conserva la huella en planta, sin extrusión artificial.
 
-El pipeline excluye del overlay los registros cuya fuente es OpenStreetMap. Overture aporta huellas complementarias; la conflación de Overture prioriza OSM. La validación visual local sigue siendo necesaria para detectar solapamientos residuales.
+Google V3 es la geometría primaria propuesta. La confianza original se conserva sin imponer un umbral global: debe evaluarse localmente, idealmente con umbrales por celda S2. El pipeline no debe sustituir huellas Google por Overture. Overture queda como contraste complementario y requiere deduplicación espacial.
 
 ## Actualización del dataset
 
