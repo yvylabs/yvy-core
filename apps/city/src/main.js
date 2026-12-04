@@ -101,7 +101,7 @@ async function refreshWeather() {
   weatherRefresh.classList.remove('loading');
 }
 weatherRefresh.addEventListener('click', refreshWeather);
-refreshWeather();
+// Weather is opt-in; the initial scene makes no external data requests.
 
 const aboutModal = $('#about-modal');
 const aboutOpen = $('#about-open');
