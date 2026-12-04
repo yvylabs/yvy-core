@@ -68,7 +68,9 @@ python data/google_open_buildings/build_pmtiles.py \
   --manifest public/data/cerrillos-google-buildings.json
 ```
 
-El segundo paso valida las huellas y alturas, conserva confidence y procedencia, y genera PMTiles v3 con atributos verticales opcionales. Las huellas sin soporte de altura permanecen con altura nula: el proceso no les asigna pisos ni metros ficticios. El manifiesto registra conteos, método, tamaño y SHA-256. Requiere Tippecanoe instalado. Antes de publicar o redistribuir el asset, verificar las condiciones de licencia aplicables a ambas colecciones de Google.
+El segundo paso valida las huellas y alturas, conserva confidence y procedencia, y genera PMTiles v3 con atributos verticales opcionales.
+Para que el visor use las alturas individuales exportadas, copiar el PMTiles a `public/data/cerrillos-google-buildings.pmtiles` y definir `VITE_GOOGLE_BUILDINGS_URL=/data/cerrillos-google-buildings.pmtiles` en el entorno de build. La capa sólo extruye huellas con `google_height_m_2023` válido; las demás no reciben altura inventada. Sin esa variable, el visor conserva el modo Overture actual.
+ Las huellas sin soporte de altura permanecen con altura nula: el proceso no les asigna pisos ni metros ficticios. El manifiesto registra conteos, método, tamaño y SHA-256. Requiere Tippecanoe instalado. Antes de publicar o redistribuir el asset, verificar las condiciones de licencia aplicables a ambas colecciones de Google.
 
 ## Reglas de evidencia
 
