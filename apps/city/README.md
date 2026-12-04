@@ -20,6 +20,8 @@ npm run preview
 - `src/map.js`: motor MapLibre, capas y selección contextual.
 - `src/data/`: adaptadores de fuentes externas y clasificación de evidencia.
 - `data/overture/`: validación y preparación del overlay Overture.
+- `scripts/export-google-open-buildings-2023.js`: exportación puntual del ráster Google 2023 desde Earth Engine.
+- `data/google_open_buildings/sample_heights.py`: muestreo offline de alturas estimadas sobre huellas Overture.
 - `docs/FUENTES.md`: procedencia, licencia, cobertura y limitaciones.
 - `docs/REFERENCIA_BAIRESGRID.md`: matriz funcional y plan de implementación.
 - `docs/DECISIONES_DE_PRODUCTO.md`: decisiones, prioridades y criterios de aceptación.
@@ -42,7 +44,9 @@ La publicación del sitio debe usar hosting estático gratuito. Si se reutiliza 
 
 - Base cartográfica OpenFreeMap/OpenStreetMap, centrada en la cabecera urbana de Cerrillos.
 - Overture produjo 18.047 huellas; el overlay complementario conserva 17.596 fuentes no OSM y excluye 451 registros OSM.
-- El recorte no contiene alturas utilizables ni `building_part`. La huella no equivale a altura medida.
+- Overture aporta huellas individuales; el recorte regional actual no contiene alturas utilizables ni `building_part`.
+- Google Open Buildings 2.5D Temporal aporta altura estimada en ráster para 2023 (última época publicada), no huellas individuales. El muestreo por huella usa mediana de píxeles con presencia >= 0,5; esa presencia es una confianza no calibrada, no una probabilidad.
+- La unión Overture + Google se prepara offline. El navegador solo consume archivos estáticos; no consulta Earth Engine ni Google Cloud en tiempo de ejecución.
 - Parcelas urbanas: consulta dinámica al servicio provincial de Salta; condiciones de reutilización comercial pendientes.
 - Infraestructura eléctrica OSM: consulta optativa vía Overpass; no es telemetría operativa.
 - Meteorología: observación de la estación SMN más cercana, con distancia explícita.
@@ -53,9 +57,10 @@ La publicación del sitio debe usar hosting estático gratuito. Si se reutiliza 
 No convertir datos regionales en indicadores municipales, no inferir cero ante falta de cobertura y no representar datos simulados como telemetría. Cada capa debe declarar fuente, fecha/época, escala/resolución, cobertura, licencia y tipo de evidencia.
 
 La volumetría vertical se clasifica así:
-- `height` positivo: atributo vertical de la fuente.
-- `num_floors × 3,2 m`: estimación, no medición.
-- Sin atributos verticales: volumen ilustrativo de 3,2 m.
+- `height` positivo o `render_height` de OSM: altura declarada por la fuente cartográfica; su calidad depende del mapeo.
+- `building:levels × 3,2 m`: estimación por niveles, no medición.
+- `google_height_m_2023`: mediana estimada por Google dentro de la huella, condicionada por presencia >= 0,5 y al menos dos píxeles válidos; se etiqueta como estimación de modelo, época 2023.
+- Sin evidencia vertical suficiente: se conserva la huella en planta, sin extrusión artificial.
 
 El pipeline excluye del overlay los registros cuya fuente es OpenStreetMap. Overture aporta huellas complementarias; la conflación de Overture prioriza OSM. La validación visual local sigue siendo necesaria para detectar solapamientos residuales.
 
