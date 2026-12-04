@@ -253,6 +253,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
     // Temporal 2023 estimated heights sampled offline. Never invent a fallback
     // height; features without valid raster support are not extruded.
     if (GOOGLE_BUILDINGS_URL) {
+      const googleSymbol = (style.layers || []).find((layer) => layer.type === 'symbol');
       map.addSource('yvy-google-open-buildings', {
         type: 'vector',
         url: 'pmtiles://' + GOOGLE_BUILDINGS_URL,
@@ -276,7 +277,7 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
           'fill-extrusion-vertical-gradient': true,
         },
         layout: { visibility: 'visible' },
-      }, firstSymbol?.id);
+      }, googleSymbol?.id);
       featureLayers.push('yvy-google-open-buildings-3d');
       available.add('buildings');
     }
