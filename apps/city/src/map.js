@@ -223,17 +223,19 @@ export function createCityMap(container, config, onFeature, onCadastreStatus, on
         type: 'fill-extrusion',
         source: 'yvy-overture-buildings',
         'source-layer': 'building',
-        minzoom: 14,
+        minzoom: 13,
         filter: ['all',
           ['==', ['geometry-type'], 'Polygon'],
-          ['>', ['to-number', ['get', 'google_height_m_2023'], 0], 0],
-          ['>=', ['to-number', ['get', 'google_presence_p50_2023'], 0], 0.5],
+          ['!', ['>', ['to-number', ['get', 'google_height_m_2023'], 0], 0]],
         ],
         paint: {
-          'fill-extrusion-color': ['interpolate', ['linear'], ['to-number', ['get', 'google_height_m_2023'], 0], 0, '#718b86', 8, '#9db3a8', 24, '#d0c4a0', 60, '#e2d3b1'],
-          'fill-extrusion-height': ['min', 80, ['to-number', ['get', 'google_height_m_2023'], 0]],
+          // BairesGrid-style generic urban massing: every mapped footprint gets
+          // a restrained illustrative volume until local height evidence exists.
+          // This is explicitly a visualization convention, never a measured height.
+          'fill-extrusion-color': ['interpolate', ['linear'], ['to-number', ['get', 'area'], 0], 0, '#82968d', 180, '#a9b9a8', 900, '#c6b99b'],
+          'fill-extrusion-height': 3.2,
           'fill-extrusion-base': 0,
-          'fill-extrusion-opacity': 0.92,
+          'fill-extrusion-opacity': 0.88,
           'fill-extrusion-vertical-gradient': true,
         },
         layout: { visibility: 'visible' },
