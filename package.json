@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@mapbox/vector-tile": "^3.0.0",
-    "hyparquet": "^1.34.3",
+    "hyparquet": "^1.35.1",
     "pbf": "^5.2.1",
     "vite": "^6.4.6"
   }
